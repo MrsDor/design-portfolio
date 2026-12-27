@@ -293,7 +293,7 @@
     .mb-item.hide-m { display: none; }
     .dock { height: 58px; gap: 4px; padding: 0 6px 6px; border-radius: 18px; }
     .dock-item { width: min(10vw,44px) !important; height: min(10vw,44px) !important; }
-    .dock-item.hide-m { display: none; }
+    .dock-item.hide-m, .dock-item .tip { display: none; }
   }
 </style>
 </head>
@@ -842,6 +842,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")leaveDesktop
 </script>
 </body>
 </html>
+
 
 
 
