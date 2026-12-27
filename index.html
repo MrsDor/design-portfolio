@@ -160,6 +160,7 @@ document.querySelector('.board-preview').onclick=event=>{
  const showGame=()=>{
    if(!frame.inert) frame.contentWindow.postMessage('open-game1','*')
  }
+ try{if(frame.contentDocument?.querySelector('#desktop .icon')){showGame();return}}catch{}
  if(document.readyState==='complete') showGame()
  else window.addEventListener('load',showGame,{once:true})
 }
@@ -167,6 +168,7 @@ window.onmessage=e=>{if(e.source===frame.contentWindow && e.data==='leave')deskt
 window.onkeydown=e=>{if(e.key==='Escape' && !frame.inert)desktop(false)}
 </script>
 </body></html>
+
 
 
 
