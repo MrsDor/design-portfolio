@@ -1,0 +1,851 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Наше портфолио</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #0a64d6;
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --menubar-h: 28px;
+    --dock-space: 92px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: #c9c3e6;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- обои ---------- */
+  .wallpaper {
+    position: fixed; inset: 0;
+    background: url("wallpaper.jpg") center / cover no-repeat, linear-gradient(160deg, #3f86d6, #e8455a 55%, #6b3f8f);
+    z-index: 0;
+  }
+
+  /* ---------- строка меню ---------- */
+  .menubar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--menubar-h);
+    display: flex; align-items: center; gap: 2px; padding: 0 10px;
+    background: rgba(255,255,255,.32);
+    backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8);
+    font-size: 13px; color: #111;
+    z-index: 9000;
+  }
+  .mb-item { padding: 3px 10px; border-radius: 5px; white-space: nowrap; cursor: default; }
+  .mb-item:hover, .mb-item.open { background: rgba(0,0,0,.1); }
+  .mb-item.app { font-weight: 700; }
+  .mb-item svg { display: block; }
+  .mb-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .mb-right svg { width: 18px; height: 18px; }
+  .mb-menu {
+    position: fixed; top: calc(var(--menubar-h) + 2px); min-width: 230px;
+    background: rgba(246,246,246,.86);
+    backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8);
+    border: 1px solid rgba(0,0,0,.12); border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    padding: 5px; z-index: 9800; display: none;
+  }
+  .mb-menu div { padding: 4px 10px; border-radius: 4px; }
+  .mb-menu div:hover { background: var(--accent); color: #fff; }
+  .mb-menu hr { border: 0; border-top: 1px solid rgba(0,0,0,.1); margin: 5px 8px; }
+
+  /* ---------- рабочий стол ---------- */
+  .desktop { position: fixed; top: var(--menubar-h); left: 0; right: 0; bottom: var(--dock-space); z-index: 1; }
+  .icon {
+    position: absolute;
+    width: 210px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: default;
+    touch-action: none;
+  }
+  .icon .pic {
+    padding: 6px; border-radius: 6px;
+    display: grid; place-items: center;
+    pointer-events: none;
+  }
+  .icon .pic img.thumb {
+    display: block;
+    max-width: 170px; max-height: 170px;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,.3);
+    transition: transform .2s;
+  }
+  .icon:hover .pic img.thumb { transform: scale(1.04) rotate(-1.5deg); }
+  .icon .pic svg { display: block; width: 120px; height: 120px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.2)); }
+  .icon .label {
+    max-width: 100%;
+    padding: 1px 6px; border-radius: 4px;
+    font-size: 13px; font-weight: 500; line-height: 1.3;
+    color: #fff; text-align: center;
+    text-shadow: 0 1px 3px rgba(0,0,0,.6);
+    pointer-events: none;
+    overflow-wrap: anywhere;
+  }
+  .icon.selected .pic { background: rgba(0,0,0,.2); }
+  .icon.selected .label { background: var(--accent); text-shadow: none; }
+  .icon.dragging { opacity: .8; z-index: 5; }
+  .lasso {
+    position: fixed; display: none;
+    background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.7);
+    z-index: 4; pointer-events: none;
+  }
+
+  /* ---------- окна ---------- */
+  .win {
+    position: fixed;
+    min-width: 320px; min-height: 220px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.3), 0 22px 60px rgba(0,0,0,.35);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    resize: both;
+    animation: winIn .2s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes winIn { from { opacity: 0; transform: scale(.92); } }
+  .win.inactive { box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 10px 30px rgba(0,0,0,.2); }
+  .win.inactive .lights span { background: #d0d0d0 !important; }
+  .win.min { display: none; }
+  .win.max { top: var(--menubar-h) !important; left: 0 !important; width: 100vw !important; height: calc(100vh - var(--menubar-h) - var(--dock-space)) !important; border-radius: 0; resize: none; }
+  .titlebar {
+    height: 38px; flex: none; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: #ececec; border-bottom: 1px solid #d6d6d6;
+    font-size: 13px; font-weight: 600; color: #3a3a3a;
+    touch-action: none;
+  }
+  .titlebar .t-text { max-width: calc(100% - 170px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lights { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: flex; gap: 8px; }
+  .lights span {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: .5px solid rgba(0,0,0,.15);
+    display: grid; place-items: center;
+  }
+  .lights .l-close { background: #ff5f57; }
+  .lights .l-min { background: #febc2e; }
+  .lights .l-max { background: #28c840; }
+  .lights svg { width: 6px; height: 6px; opacity: 0; }
+  .lights:hover svg { opacity: .6; }
+  .win-body { flex: 1; overflow: auto; position: relative; min-height: 0; }
+
+  /* Finder (как в macOS Big Sur) */
+  .win.bare { background: transparent; }
+  .win.bare .lights { top: 21px; transform: none; left: 18px; z-index: 2; }
+  .finder { display: flex; height: 100%; }
+  .fd-side {
+    width: 200px; flex: none; padding: 46px 10px 12px; overflow: auto;
+    background: rgba(245, 238, 246, .72);
+    backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8);
+    border-right: 1px solid rgba(0,0,0,.08);
+  }
+  .fd-side h4 { margin: 14px 8px 3px; font-size: 11px; font-weight: 600; color: rgba(0,0,0,.32); }
+  .fd-side h4:first-child { margin-top: 0; }
+  .fd-side .it { padding: 4px 8px; border-radius: 6px; display: flex; gap: 8px; align-items: center; color: #262626; }
+  .fd-side .it svg { width: 16px; height: 16px; flex: none; color: #0a7aff; }
+  .fd-side .it.on { background: rgba(0,0,0,.09); }
+  .fd-side .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 3px; }
+  .fd-main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #fff; }
+  .fd-tool {
+    height: 52px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px;
+    color: #8a8a8e;
+  }
+  .fd-tool .nav { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 5px; color: #c4c4c6; }
+  .fd-tool .nav.ok { color: #5a5a5e; }
+  .fd-tool .nav.ok:hover { background: rgba(0,0,0,.06); }
+  .fd-tool svg { width: 16px; height: 16px; display: block; }
+  .fd-title { font-size: 15px; font-weight: 700; color: #262626; margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fd-tool .sp { flex: 1; align-self: stretch; }
+  .fd-tool .tb { width: 30px; height: 24px; display: grid; place-items: center; border-radius: 5px; }
+  .fd-tool .tb.on { background: #e6e6e8; color: #3a3a3c; }
+  .fd-tool .gap { width: 14px; }
+  .fd-grid {
+    flex: 1; overflow: auto; padding: 8px 18px 22px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 20px 8px; align-content: start;
+  }
+  .tile { text-align: center; }
+  .tile .tp { height: 100px; padding: 4px; border-radius: 6px; display: grid; place-items: center; pointer-events: none; }
+  .tile .tp img { max-width: 96px; max-height: 88px; border-radius: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.28); background: #fff; }
+  .tile .tp svg { width: 84px; height: 84px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.15)); }
+  .tile .tn {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 1px 6px; border-radius: 4px;
+    font-size: 11.5px; color: #333; overflow-wrap: anywhere; pointer-events: none; max-width: 100%;
+  }
+  .tile .tn i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .tile.selected .tp { background: #e3e3e8; }
+  .tile.selected .tn { background: var(--accent); color: #fff; }
+
+  /* Просмотр */
+  .viewer { background: #e6e6e6; height: 100%; display: flex; flex-direction: column; }
+  .v-bar {
+    flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+    background: #f6f6f6; border-bottom: 1px solid #ddd; color: #555; font-size: 12px;
+  }
+  .v-bar button {
+    background: #fff; color: #333; border: 1px solid #d2d2d2; border-radius: 6px;
+    min-width: 28px; height: 24px; padding: 0 8px; font: inherit; cursor: default;
+  }
+  .v-bar button:active { background: #e8e8e8; }
+  .v-bar .sp { flex: 1; }
+  .v-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-pages {
+    flex: 1; overflow: auto; padding: 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+  .v-pages img {
+    width: calc(var(--zoom, 100) * 1%); max-width: none;
+    background: #fff; box-shadow: 0 3px 14px rgba(0,0,0,.25);
+    -webkit-user-drag: none;
+  }
+
+  img[src$="game1/01.jpg"]{rotate:-90deg}
+  .v-pages .game-photo{position:relative;width:calc(var(--zoom)*1%);aspect-ratio:4/3;flex:none}
+  .game-photo img{position:absolute;width:75%;height:133.333%;left:12.5%;top:-16.666%}
+  /* TextEdit */
+  .textedit {
+    height: 100%; padding: 22px 26px; overflow: auto; background: #fff;
+    font-family: "Helvetica Neue", "Inter", Arial, sans-serif; font-size: 14px; line-height: 1.65;
+    white-space: pre-wrap; user-select: text; -webkit-user-select: text;
+  }
+  .textedit a { color: var(--accent); }
+
+  /* ---------- Dock ---------- */
+  .dock-wrap {
+    position: fixed; left: 0; right: 0; bottom: 8px;
+    display: flex; justify-content: center; pointer-events: none;
+    z-index: 9000;
+  }
+  .dock {
+    pointer-events: auto;
+    display: flex; align-items: flex-end; gap: 6px;
+    height: 72px; padding: 0 8px 8px;
+    background: rgba(255,255,255,.28);
+    backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    max-width: calc(100vw - 16px);
+  }
+  .dock-item {
+    position: relative; flex: none;
+    width: 56px; height: 56px;
+    transition: width .12s, height .12s;
+    cursor: default;
+  }
+  .dock.leaving .dock-item { transition: width .25s, height .25s; }
+  .dock-item > svg, .dock-item > img { width: 100%; height: 100%; display: block; }
+  .dock-item > img { object-fit: cover; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .dock-item.running::after {
+    content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+    width: 4px; height: 4px; border-radius: 50%; background: rgba(0,0,0,.55);
+  }
+  .dock-item .tip {
+    position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%);
+    padding: 3px 10px; border-radius: 6px;
+    background: rgba(240,240,240,.9); border: 1px solid rgba(0,0,0,.12);
+    color: #222; font-size: 13px; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+    opacity: 0; pointer-events: none; transition: opacity .1s;
+  }
+  .dock-item:hover .tip { opacity: 1; }
+  .dock-item.bounce { animation: bounce .7s ease; }
+  @keyframes bounce { 0%,100% { transform: none; } 30% { transform: translateY(-22px); } 55% { transform: none; } 75% { transform: translateY(-8px); } }
+  .dock-sep { width: 1px; align-self: stretch; margin: 10px 4px 0; background: rgba(0,0,0,.18); flex: none; }
+
+  /* ---------- телефон ---------- */
+  @media (max-width: 720px) {
+    :root { --dock-space: 76px; --menubar-h: 42px; }
+    .menubar{padding:0 6px}
+    .menubar button{min-height:34px}
+    .mb-item{padding-inline:6px}
+    .win{min-width:0}
+    .v-bar button{min-width:36px;height:34px}
+    .v-count{white-space:nowrap}
+    .v-pages{padding:10px}
+    .dock{max-width:96vw;overflow-x:auto}
+    .desktop{overscroll-behavior:contain}
+    .icon .pic img.thumb{object-fit:contain}
+    .fd-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    .desktop {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      align-content: start; gap: 14px; padding: 18px 16px; overflow-y: auto;
+    }
+    .icon { position: static !important; width: auto; touch-action: auto; }
+    .icon .pic img.thumb { max-width: min(120px,32vw); max-height: min(120px,32vw); }
+    .icon .pic svg { width: 96px; height: 96px; }
+    .win { top: var(--menubar-h) !important; left: 0 !important; width: 100vw !important; height: calc(100vh - var(--menubar-h) - var(--dock-space)) !important; border-radius: 0; resize: none; }
+    .fd-side { display: none; }
+    .fd-tool { padding-left: 76px; }
+    .fd-tool .tb, .fd-tool .gap { display: none; }
+    .fd-grid { grid-template-columns: repeat(3, 1fr); padding: 8px 10px 16px; }
+    .mb-item.hide-m { display: none; }
+    .dock { height: 58px; gap: 4px; padding: 0 6px 6px; border-radius: 18px; }
+    .dock-item { width: min(10vw,44px) !important; height: min(10vw,44px) !important; }
+    .dock-item.hide-m { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wallpaper"></div>
+
+<div class="menubar">
+  <button style="cursor:pointer;border:none;background:#fff9;border-radius:6px;white-space:nowrap;padding:3px 7px" onclick="leaveDesktop()">← На сайт</button>
+  <div class="mb-item" id="appleBtn" aria-label="Меню">
+    <svg width="14" height="16" viewBox="0 0 14 16"><path fill="#111" d="M11.6 8.5c0-2 1.6-2.9 1.7-3a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7A3.9 3.9 0 0 0 1.5 6c-1.4 2.4-.4 6 1 8 .7 1 1.4 2 2.5 2 1 0 1.4-.7 2.6-.7s1.6.7 2.6.6c1.1 0 1.8-1 2.4-2a8 8 0 0 0 1.1-2.3 3.4 3.4 0 0 1-2.1-3.1zM9.6 2.6A3.4 3.4 0 0 0 10.4 0a3.5 3.5 0 0 0-2.3 1.2 3.2 3.2 0 0 0-.8 2.4 2.9 2.9 0 0 0 2.3-1z"/></svg>
+  </div>
+  <div class="mb-item app" id="appName">Finder</div>
+  <div class="mb-item hide-m">Файл</div>
+  <div class="mb-item hide-m">Правка</div>
+  <div class="mb-item hide-m">Вид</div>
+  <div class="mb-item hide-m">Переход</div>
+  <div class="mb-item hide-m">Окно</div>
+  <div class="mb-item hide-m">Справка</div>
+  <div class="mb-right">
+    <div class="mb-item hide-m"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="3" fill="none" stroke="#111" stroke-width="1.3"/><rect x="4" y="9" width="12" height="6" rx="1.5" fill="#111"/><path d="M21.5 10.5v3" stroke="#111" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+    <div class="mb-item hide-m"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 9.5a12 12 0 0 1 17 0"/><path d="M6.5 12.7a7.6 7.6 0 0 1 11 0"/><path d="M9.5 15.8a3.3 3.3 0 0 1 5 0"/><circle cx="12" cy="18.6" r=".9" fill="#111"/></svg></div>
+    <div class="mb-item" id="clock"></div>
+  </div>
+</div>
+<div class="mb-menu" id="appleMenu"></div>
+<div class="mb-menu" id="ctx"></div>
+
+<div class="desktop" id="desktop"></div>
+<div class="lasso" id="lasso"></div>
+
+<div class="dock-wrap"><div class="dock" id="dock"></div></div>
+
+<script>
+/* ================= НАСТРОЙКИ — поменяйте под себя ================= */
+const CONFIG = {
+  name: "Дизайн-дуэт",
+  role: "графические дизайнеры",
+  email: "",
+  telegram: "",
+  about:
+`Привет! Мы работаем вдвоём.
+Мы графические дизайнеры.
+
+Что мы делаем:
+  — вёрстка альбомов и журналов
+  — полиграфия: листовки, постеры
+  — инфографика и лонгриды
+  — презентации и макеты сайтов
+
+Инструменты:
+  Figma · Photoshop · Illustrator · InDesign
+
+Коснитесь файла или дважды щёлкните по нему мышью,
+чтобы открыть работу целиком.`
+};
+
+/* x / y — положение иконки на рабочем столе в % от ширины / высоты */
+const WORKS = [
+  { id: "game1", file: "игра1.jpeg", folder: "Полиграфия", pages: 1, image: "01.jpg", desc: "Настольная игра «Ночной переполох»", x: 83, y: 70 },
+  { id: "album2",       file: "альбом 2.pdf",           folder: "Вёрстка",    pages: 59, desc: "Фотоальбом, 59 страниц",            x: 4,  y: 8  },
+  { id: "album",        file: "альбом.pdf",             folder: "Вёрстка",    pages: 52, desc: "Альбом в стилистике журнала VOGUE", x: 20, y: 4  },
+  { id: "pizza",        file: "листовка_пиццерия.pdf",  folder: "Полиграфия", pages: 1,  desc: "Листовка для пиццерии",             x: 37, y: 12 },
+  { id: "story",        file: "сайт_повествование.pdf", folder: "Цифровое",   pages: 5,  desc: "Сайт-повествование, 5 экранов",     x: 55, y: 8  },
+  { id: "vne-ramok",    file: "Вне рамок.png",          folder: "Полиграфия", pages: 1, image: "01.png", desc: "Постер «Вне рамок»", x: 71, y: 5 },
+  { id: "gagarin",      file: "постер_Гагарин.pdf",     folder: "Полиграфия", pages: 1,  desc: "Постер ко Дню космонавтики",        x: 9,  y: 54 },
+  { id: "longread",     file: "лонгрид.pdf",            folder: "Полиграфия", pages: 1,  desc: "Инфографика: почему люди верят предсказаниям", x: 27, y: 50 },
+  { id: "presentation", file: "презентация.pdf",        folder: "Цифровое",   pages: 17, desc: "Презентация, 17 слайдов",           x: 47, y: 58 },
+  { id: "logos",        file: "логотипы.png",           folder: "Айдентика",  pages: 1,  desc: "Логотип GROOM ROOM, макет визиток", x: 66, y: 44 }
+];
+/* ================================================================== */
+
+const FOLDERS = ["Все работы", ...new Set(WORKS.map(w => w.folder))];
+const $ = s => document.querySelector(s);
+const thumb = w => `works/${w.id}/${w.image || "thumb.jpg"}`;
+const isTouch = () => matchMedia("(pointer: coarse)").matches;
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const ICONS = {
+  folder: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mfB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa7ec"/><stop offset="1" stop-color="#3a8ad8"/></linearGradient><linearGradient id="mfF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd4ff"/><stop offset="1" stop-color="#69b4f5"/></linearGradient></defs><path fill="url(#mfB)" d="M5 15a4 4 0 0 1 4-4h13.6a4 4 0 0 1 3 1.3l2.4 2.6a4 4 0 0 0 3 1.3H55a4 4 0 0 1 4 4V48a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path fill="url(#mfF)" d="M5 25a3 3 0 0 1 3-3h48a3 3 0 0 1 3 3v23a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M8 22.7h48" stroke="#d6eeff" stroke-width="1.1" stroke-linecap="round"/><path d="M8 51.3h48" stroke="#3f8fd8" stroke-width=".8" opacity=".5"/></svg>`,
+  txt: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mtP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f1f1f3"/></linearGradient></defs><path d="M14 3.5h24L53 18.5V58a2.5 2.5 0 0 1-2.5 2.5h-36A2.5 2.5 0 0 1 12 58V6a2.5 2.5 0 0 1 2-2.5z" fill="url(#mtP)" stroke="#c4c4c8"/><path d="M38 3.5V15a3.5 3.5 0 0 0 3.5 3.5H53" fill="#e9e9ec" stroke="#c4c4c8" stroke-linejoin="round"/><g fill="#a3a3a8"><rect x="19" y="24" width="27" height="1.8" rx=".9"/><rect x="19" y="29" width="27" height="1.8" rx=".9"/><rect x="19" y="34" width="27" height="1.8" rx=".9"/><rect x="19" y="39" width="18" height="1.8" rx=".9"/></g><text x="32.5" y="54" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="700" fill="#8e8e93">TXT</text></svg>`
+};
+
+/* иконки Dock */
+const SQ = (bg, inner) => `<svg viewBox="0 0 100 100"><defs>${bg.defs || ""}</defs><rect x="4" y="4" width="92" height="92" rx="22" fill="${bg.fill}"/>${inner}<rect x="4.5" y="4.5" width="91" height="91" rx="21.5" fill="none" stroke="rgba(0,0,0,.08)"/></svg>`;
+const DOCK_APPS = [
+  { name: "Finder", running: true, svg: SQ({ fill: "url(#dFinB)", defs: `<linearGradient id="dFinB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ea7ff"/><stop offset="1" stop-color="#1667e0"/></linearGradient><linearGradient id="dFinL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset="1" stop-color="#9fd6ff"/></linearGradient><clipPath id="dFinC"><rect x="4" y="4" width="92" height="92" rx="22"/></clipPath>` },
+      `<path clip-path="url(#dFinC)" fill="url(#dFinL)" d="M4 4h52c-6 14-9 28-9 42h8c-1 12 0 26 2 50H4z"/><g fill="#1c2a3d"><rect x="31" y="30" width="5" height="15" rx="2.5"/><rect x="66" y="30" width="5" height="15" rx="2.5"/></g><path d="M27 66c13 10 33 10 46 0" fill="none" stroke="#1c2a3d" stroke-width="4" stroke-linecap="round"/>`) },
+  { name: "Safari", svg: SQ({ fill: "#fff", defs: `<linearGradient id="dSaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd2ff"/><stop offset="1" stop-color="#1a5fe6"/></linearGradient>` },
+      `<circle cx="50" cy="50" r="38" fill="url(#dSaf)"/><circle cx="50" cy="50" r="33" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 4.17" opacity=".9"/><g transform="rotate(45 50 50)"><path d="M50 18l6 32H44z" fill="#ff3b30"/><path d="M50 82l-6-32h12z" fill="#fff"/></g><circle cx="50" cy="50" r="2.5" fill="#fff"/>`) },
+  { name: "Сообщения", svg: SQ({ fill: "url(#dMsg)", defs: `<linearGradient id="dMsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ff07a"/><stop offset="1" stop-color="#1cbf3a"/></linearGradient>` },
+      `<path fill="#fff" d="M50 22c-19 0-33 11.6-33 26 0 8.3 4.6 15.6 11.8 20.4-.6 4.3-2.6 8.4-6 11.6 6.8-.2 12.3-2.7 16-6 3.5.9 7.3 1.4 11.2 1.4 19 0 33-11.6 33-27.4S69 22 50 22z"/>`) },
+  { name: "Почта", svg: SQ({ fill: "url(#dMail)", defs: `<linearGradient id="dMail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ccdff"/><stop offset="1" stop-color="#1677f2"/></linearGradient>` },
+      `<rect x="19" y="30" width="62" height="42" rx="5" fill="#fff"/><path d="M21 33l29 22 29-22" fill="none" stroke="#3a8ff0" stroke-width="3" stroke-linejoin="round"/>`) },
+  { name: "Фото", svg: SQ({ fill: "#fff" },
+      `<g transform="translate(50 50)" opacity=".88">${["#fdb92b","#f97b2d","#f2404f","#c74bc2","#6d61e8","#2aa9f0","#3fcf6a","#b5d93b"].map((c, i) => `<ellipse cx="0" cy="-18" rx="10" ry="18" fill="${c}" transform="rotate(${i * 45})" style="mix-blend-mode:multiply"/>`).join("")}</g>`) },
+  { name: "Календарь", hideM: true, svg: SQ({ fill: "#fff" },
+      `<text x="50" y="33" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#ff3b30" id="calDay"></text><text x="50" y="78" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="46" font-weight="300" fill="#222" id="calNum"></text>`) },
+  { name: "Заметки", hideM: true, svg: SQ({ fill: "#fff", defs: `<linearGradient id="dNote" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#fcc419"/></linearGradient><clipPath id="dNoteC"><rect x="4" y="4" width="92" height="92" rx="22"/></clipPath>` },
+      `<rect clip-path="url(#dNoteC)" x="4" y="4" width="92" height="26" fill="url(#dNote)"/><g stroke="#d9d9d9" stroke-width="1.5"><path d="M16 46h68M16 60h68M16 74h68"/></g><path d="M16 32h68" stroke="#e5e5e5" stroke-dasharray="2 3"/>`) },
+  { name: "Музыка", hideM: true, svg: SQ({ fill: "url(#dMus)", defs: `<linearGradient id="dMus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b85"/><stop offset="1" stop-color="#f7264b"/></linearGradient>` },
+      `<path fill="#fff" d="M64 22v39a8 8 0 1 1-4-6.9V34l-22 5v28a8 8 0 1 1-4-6.9V30z"/>`) },
+  { name: "Системные настройки", hideM: true, svg: SQ({ fill: "url(#dSet)", defs: `<linearGradient id="dSet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5a5aa"/><stop offset="1" stop-color="#6c6c72"/></linearGradient>` },
+      `<circle cx="50" cy="50" r="27" fill="#3d3d42"/><circle cx="50" cy="50" r="29" fill="none" stroke="#3d3d42" stroke-width="8" stroke-dasharray="6 5.4"/><circle cx="50" cy="50" r="20" fill="#cfcfd4"/><circle cx="50" cy="50" r="8" fill="#3d3d42"/>`) }
+];
+const TRASH_SVG = `<svg viewBox="0 0 100 100"><defs><linearGradient id="dTr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9ccd2"/><stop offset=".4" stop-color="#f6f7f9"/><stop offset="1" stop-color="#b4b8c0"/></linearGradient></defs><path d="M22 24h56l-5 63a6 6 0 0 1-6 5.5H33a6 6 0 0 1-6-5.5z" fill="url(#dTr)" stroke="#8d929b" stroke-width="1.2" opacity=".95"/><g stroke="#a1a6ae" stroke-width="1.6"><path d="M36 32l2 54M50 32v54M64 32l-2 54"/></g><g stroke="#fff" stroke-width="1.6" opacity=".8"><path d="M38 32l2 54M52 32v54M66 32l-2 54"/></g><rect x="17" y="15" width="66" height="10" rx="5" fill="#eceef1" stroke="#8d929b" stroke-width="1.2"/></svg>`;
+
+/* ---------------- рабочий стол ---------------- */
+const desktop = $("#desktop");
+const DESK_ITEMS = [
+  ...WORKS.map(w => ({ key: w.id, label: w.file, x: w.x, y: w.y, pic: `<img class="thumb" src="${thumb(w)}" alt="">`, open: () => openViewer(w) })),
+  { key: "folder", label: "Все работы",  pic: ICONS.folder, x: 85, y: 4,  open: () => openFinder("Все работы") },
+  { key: "about",  label: "О нас.txt", pic: ICONS.txt,    x: 85, y: 38, open: openAbout }
+];
+
+const POS_KEY = "desk-pos-mac";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(POS_KEY) || "{}"); } catch (e) {}
+
+DESK_ITEMS.forEach(item => {
+  const el = document.createElement("div");
+  el.className = "icon";
+  el.innerHTML = `<div class="pic">${item.pic}</div><div class="label">${esc(item.label)}</div>`;
+  const p = saved[item.key] || item;
+  el.style.left = p.x + "%"; el.style.top = p.y + "%";
+  el.dataset.key = item.key;
+  desktop.appendChild(el);
+  makeIconInteractive(el, item);
+});
+
+function clearSelection() { document.querySelectorAll(".icon.selected").forEach(i => i.classList.remove("selected")); }
+
+function makeIconInteractive(el, item) {
+  let start = null, moved = false;
+  el.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    closeMenus();
+    if (!e.metaKey && !e.ctrlKey && !el.classList.contains("selected")) clearSelection();
+    el.classList.add("selected");
+    setApp("Finder");
+    const r = el.getBoundingClientRect();
+    start = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    moved = false;
+    if (innerWidth > 720) el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", e => {
+    if (!start || innerWidth <= 720) return;
+    if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 5) return;
+    moved = true;
+    el.classList.add("dragging");
+    const d = desktop.getBoundingClientRect();
+    const x = Math.min(Math.max(e.clientX - d.left - start.dx, 0), d.width - el.offsetWidth);
+    const y = Math.min(Math.max(e.clientY - d.top - start.dy, 0), d.height - el.offsetHeight);
+    el.style.left = (x / d.width * 100) + "%";
+    el.style.top = (y / d.height * 100) + "%";
+  });
+  el.addEventListener("pointerup", e => {
+    if (!start) return;
+    el.classList.remove("dragging");
+    if (moved) {
+      saved[item.key] = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
+      try { localStorage.setItem(POS_KEY, JSON.stringify(saved)); } catch (err) {}
+    } else if (e.pointerType !== "mouse") {
+      item.open();
+    }
+    start = null;
+  });
+  el.addEventListener("dblclick", () => item.open());
+  el.addEventListener("contextmenu", e => {
+    e.preventDefault(); e.stopPropagation();
+    clearSelection(); el.classList.add("selected");
+    showMenu(ctx, e.clientX, e.clientY, [["Открыть", item.open]]);
+  });
+}
+
+/* рамка выделения */
+const lasso = $("#lasso");
+let lassoStart = null;
+desktop.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || innerWidth <= 720) return;
+  closeMenus();
+  clearSelection();
+  setApp("Finder");
+  lassoStart = { x: e.clientX, y: e.clientY };
+  desktop.setPointerCapture(e.pointerId);
+});
+desktop.addEventListener("pointermove", e => {
+  if (!lassoStart) return;
+  const x = Math.min(e.clientX, lassoStart.x), y = Math.min(e.clientY, lassoStart.y);
+  const w = Math.abs(e.clientX - lassoStart.x), h = Math.abs(e.clientY - lassoStart.y);
+  Object.assign(lasso.style, { display: "block", left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+  document.querySelectorAll(".icon").forEach(i => {
+    const r = i.getBoundingClientRect();
+    i.classList.toggle("selected", r.right > x && r.left < x + w && r.bottom > y && r.top < y + h);
+  });
+});
+desktop.addEventListener("pointerup", () => { lassoStart = null; lasso.style.display = "none"; });
+desktop.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  showMenu(ctx, e.clientX, e.clientY, [
+    ["Упорядочить значки", resetIcons],
+    null,
+    ["О нас", openAbout]
+  ]);
+});
+function resetIcons() {
+  saved = {};
+  try { localStorage.removeItem(POS_KEY); } catch (e) {}
+  document.querySelectorAll(".icon").forEach(el => {
+    const it = DESK_ITEMS.find(d => d.key === el.dataset.key);
+    el.style.left = it.x + "%"; el.style.top = it.y + "%";
+  });
+}
+
+/* ---------------- окна ---------------- */
+let zTop = 100, winSeq = 0;
+const wins = new Map();
+
+function createWindow({ key, title, app, w = 760, h = 520, content, dockIcon, bare = false }) {
+  if (wins.has(key)) { focusWindow(wins.get(key)); return; }
+  const el = document.createElement("div");
+  el.className = "win" + (bare ? " bare" : "");
+  const off = (winSeq++ % 6) * 26;
+  const W = Math.min(w, innerWidth - 40), H = Math.min(h, innerHeight - 140);
+  Object.assign(el.style, {
+    width: W + "px", height: H + "px",
+    left: Math.max(10, (innerWidth - W) / 2 - 60 + off) + "px",
+    top: Math.max(40, (innerHeight - H) / 2 - 40 + off) + "px"
+  });
+  const x = `<svg viewBox="0 0 6 6"><path d="M.8.8l4.4 4.4M5.2.8L.8 5.2" stroke="#4d0000" stroke-width="1.1"/></svg>`;
+  const m = `<svg viewBox="0 0 6 6"><path d="M.5 3h5" stroke="#5a3a00" stroke-width="1.2"/></svg>`;
+  const z = `<svg viewBox="0 0 6 6"><path d="M1 1h3L1 4zM5 5H2l3-3z" fill="#0a4a00"/></svg>`;
+  const lights = `<div class="lights"><span class="l-close" title="Закрыть">${x}</span><span class="l-min" title="Свернуть">${m}</span><span class="l-max" title="Развернуть">${z}</span></div>`;
+  el.innerHTML = bare ? `${lights}<div class="win-body"></div>`
+    : `<div class="titlebar">${lights}<span class="t-text"></span></div><div class="win-body"></div>`;
+  if (!bare) el.querySelector(".t-text").textContent = title;
+  el.querySelector(".win-body").appendChild(content);
+  document.body.appendChild(el);
+
+  const win = { el, key, title, app, dockIcon };
+  wins.set(key, win);
+  el.addEventListener("pointerdown", () => focusWindow(win));
+  el.querySelector(".l-close").onclick = e => { e.stopPropagation(); closeWindow(win); };
+  el.querySelector(".l-min").onclick = e => { e.stopPropagation(); minimize(win); };
+  el.querySelector(".l-max").onclick = () => el.classList.toggle("max");
+
+  /* окно тянется за заголовок или за пустые места элементов с data-drag */
+  const isHandle = (bar, t) => t === bar || t.matches(".t-text, .fd-title, .sp");
+  el.querySelectorAll(".titlebar, [data-drag]").forEach(bar => {
+    bar.addEventListener("dblclick", e => { if (isHandle(bar, e.target)) el.classList.toggle("max"); });
+    let drag = null;
+    bar.addEventListener("pointerdown", e => {
+      if (!isHandle(bar, e.target) || el.classList.contains("max") || innerWidth <= 720) return;
+      drag = { x: e.clientX - el.offsetLeft, y: e.clientY - el.offsetTop };
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener("pointermove", e => {
+      if (!drag) return;
+      el.style.left = Math.min(Math.max(e.clientX - drag.x, -el.offsetWidth + 120), innerWidth - 120) + "px";
+      el.style.top = Math.min(Math.max(e.clientY - drag.y, 28), innerHeight - 90) + "px";
+    });
+    bar.addEventListener("pointerup", () => drag = null);
+  });
+
+  focusWindow(win);
+}
+function focusWindow(win) {
+  win.el.classList.remove("min");
+  if (win.dockEl) { win.dockEl.remove(); win.dockEl = null; }
+  win.el.style.zIndex = ++zTop;
+  document.querySelectorAll(".win").forEach(w => w.classList.toggle("inactive", w !== win.el));
+  setApp(win.app);
+}
+function closeWindow(win) {
+  win.el.remove();
+  if (win.dockEl) win.dockEl.remove();
+  wins.delete(win.key);
+  const top = [...wins.values()].filter(w => !w.el.classList.contains("min")).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
+  if (top) focusWindow(top); else setApp("Finder");
+}
+/* свёрнутое окно уходит в правую часть Dock, как в macOS */
+function minimize(win) {
+  win.el.classList.add("min");
+  const d = dockItem(win.title, win.dockIcon);
+  d.onclick = () => focusWindow(win);
+  dock.insertBefore(d, trashEl);
+  win.dockEl = d;
+  setApp("Finder");
+}
+
+const setApp = name => $("#appName").textContent = name;
+
+/* ---------------- Просмотр ---------------- */
+function openViewer(w) {
+  const box = document.createElement("div");
+  box.className = "viewer";
+  const pages = w.id === "game1" ? `<div class="game-photo"><img src="${thumb(w)}" alt="${esc(w.desc)}"></div>` : Array.from({ length: w.pages }, (_, i) =>
+    `<img loading="lazy" src="works/${w.id}/${w.image || String(i + 1).padStart(2, "0") + ".jpg"}" alt="${esc(w.file)}, стр. ${i + 1}">`).join("");
+  box.innerHTML = `
+    <div class="v-bar">
+      <span class="v-desc"></span><span class="sp"></span>
+      <span class="v-count">1 / ${w.pages}</span>
+      <button data-z="-1" title="Уменьшить">−</button><button data-z="1" title="Увеличить">+</button>
+    </div>
+    <div class="v-pages">${pages}</div>`;
+  box.querySelector(".v-desc").textContent = w.desc;
+  const list = box.querySelector(".v-pages");
+  let zoom = innerWidth <= 720 ? 100 : w.pages === 1 ? 70 : 85;
+  list.style.setProperty("--zoom", zoom);
+  box.querySelectorAll("[data-z]").forEach(b => b.onclick = () => {
+    zoom = Math.min(200, Math.max(30, zoom + 15 * +b.dataset.z));
+    list.style.setProperty("--zoom", zoom);
+  });
+  const counter = box.querySelector(".v-count");
+  list.addEventListener("scroll", () => {
+    const imgs = list.children, mid = list.scrollTop + list.clientHeight / 2;
+    let n = 1;
+    for (let i = 0; i < imgs.length; i++) if (imgs[i].offsetTop <= mid) n = i + 1;
+    counter.textContent = `${n} / ${w.pages}`;
+  });
+  const wide = ["presentation", "story", "logos", "game1"].includes(w.id);
+  createWindow({
+    key: "v-" + w.id, title: w.file, app: "Просмотр",
+    w: wide ? 1000 : 720, h: wide ? 640 : 800,
+    content: box, dockIcon: `<img src="${thumb(w)}" alt="">`
+  });
+}
+
+/* ---------------- Finder ---------------- */
+const TAGS = { "Вёрстка": "#ff453a", "Полиграфия": "#ff9f0a", "Цифровое": "#32d74b", "Айдентика": "#bf5af2" };
+const SF = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const SIDE_ICONS = {
+  all: SF(`<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>`),
+  folder: SF(`<path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.4 1.5h5.6a1 1 0 0 1 1 1v6.6a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/>`),
+  desktop: SF(`<rect x="1.8" y="2.5" width="12.4" height="8.5" rx="1"/><path d="M6 14h4M8 11v3"/>`),
+  cloud: SF(`<path d="M4.5 12.5h7.2a2.8 2.8 0 0 0 .3-5.6A4 4 0 0 0 4.3 7.6a2.5 2.5 0 0 0 .2 4.9z"/>`)
+};
+/* папка в стиле Big Sur со значком на лицевой стороне */
+const bigFolder = glyph => `<svg viewBox="0 0 64 64"><path fill="#6fbcf5" d="M5 14a4 4 0 0 1 4-4h13.6a4 4 0 0 1 3 1.3l2.4 2.6a4 4 0 0 0 3 1.3H55a4 4 0 0 1 4 4V48a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path fill="#a8dbff" d="M5 23a3 3 0 0 1 3-3h48a3 3 0 0 1 3 3v25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M8 20.7h48" stroke="#e1f3ff" stroke-width="1.1" stroke-linecap="round"/><g fill="none" stroke="#4aa2e6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></svg>`;
+const FOLDER_GLYPHS = {
+  "Вёрстка": `<path d="M32 30c-3-2-7-2.5-10-2v16c3-.5 7 0 10 2 3-2 7-2.5 10-2V28c-3-.5-7 0-10 2zM32 30v16"/>`,
+  "Полиграфия": `<rect x="24" y="27" width="16" height="20" rx="1.5"/><path d="M28 33h8M28 37h8M28 41h5"/>`,
+  "Цифровое": `<rect x="21" y="28" width="22" height="14" rx="1.5"/><path d="M28 46h8M32 42v4"/>`,
+  "Айдентика": `<circle cx="32" cy="37" r="9"/><path d="M27 37h10M32 32v10"/>`
+};
+
+function openFinder(folder) {
+  const box = document.createElement("div");
+  box.className = "finder";
+  const chevL = SF(`<path d="M10 3L5 8l5 5"/>`), chevR = SF(`<path d="M6 3l5 5-5 5"/>`);
+  box.innerHTML = `
+    <div class="fd-side" data-drag></div>
+    <div class="fd-main">
+      <div class="fd-tool" data-drag>
+        <span class="nav" data-nav="-1">${chevL}</span><span class="nav" data-nav="1">${chevR}</span>
+        <span class="fd-title"></span><span class="sp"></span>
+        <span class="tb on">${SF(`<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>`)}</span>
+        <span class="tb">${SF(`<path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><circle cx="2.8" cy="4" r=".6"/><circle cx="2.8" cy="8" r=".6"/><circle cx="2.8" cy="12" r=".6"/>`)}</span>
+        <span class="tb">${SF(`<rect x="1.8" y="2.5" width="12.4" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11"/>`)}</span>
+        <span class="tb">${SF(`<rect x="2" y="2.5" width="12" height="8" rx="1"/><path d="M3 13.5h2M7 13.5h2M11 13.5h2"/>`)}</span>
+        <span class="gap"></span>
+        <span class="tb">${SF(`<path d="M8 1.8v8.4M5.2 4.4L8 1.6l2.8 2.8M4.5 7H3.5v7h9V7h-1"/>`)}</span>
+        <span class="tb">${SF(`<path d="M2 8.6V2.8a.8.8 0 0 1 .8-.8h5.8l5.6 5.6a.8.8 0 0 1 0 1.1l-4.7 4.7a.8.8 0 0 1-1.1 0z"/><circle cx="5.2" cy="5.2" r=".9"/>`)}</span>
+        <span class="tb">${SF(`<circle cx="7" cy="7" r="4.3"/><path d="M10.2 10.2L14 14"/>`)}</span>
+      </div>
+      <div class="fd-grid"></div>
+    </div>`;
+  const side = box.querySelector(".fd-side"), grid = box.querySelector(".fd-grid");
+
+  const sideEntries = [];
+  const addHead = t => { const h = document.createElement("h4"); h.textContent = t; side.appendChild(h); };
+  const addItem = (name, icon, target) => {
+    const d = document.createElement("div");
+    d.className = "it";
+    d.innerHTML = icon + `<span>${esc(name)}</span>`;
+    d.onclick = () => go(target);
+    side.appendChild(d);
+    sideEntries.push({ d, target });
+  };
+  addHead("Избранное");
+  addItem("Все работы", SIDE_ICONS.all, "Все работы");
+  addItem("Рабочий стол", SIDE_ICONS.desktop, "Все работы");
+  FOLDERS.slice(1).forEach(f => addItem(f, SIDE_ICONS.folder, f));
+  addHead("iCloud");
+  addItem("iCloud Drive", SIDE_ICONS.cloud, "Все работы");
+  addHead("Теги");
+  Object.entries(TAGS).forEach(([name, color]) => addItem(name, `<span class="dot" style="background:${color}"></span>`, "tag:" + name));
+
+  /* история для кнопок «назад / вперёд» */
+  const hist = [];
+  let pos = -1;
+  const navBtns = box.querySelectorAll("[data-nav]");
+  navBtns.forEach(b => b.onclick = () => {
+    const n = pos + +b.dataset.nav;
+    if (n >= 0 && n < hist.length) { pos = n; render(hist[pos]); }
+  });
+  function go(target) {
+    if (hist[pos] === target) return;
+    hist.splice(pos + 1);
+    hist.push(target); pos++;
+    render(target);
+  }
+
+  function render(target) {
+    navBtns[0].classList.toggle("ok", pos > 0);
+    navBtns[1].classList.toggle("ok", pos < hist.length - 1);
+    const firstMatch = sideEntries.find(e => e.target === target);
+    sideEntries.forEach(e => e.d.classList.toggle("on", e === firstMatch));
+    const tag = target.startsWith("tag:") ? target.slice(4) : null;
+    box.querySelector(".fd-title").textContent = tag || target;
+    grid.innerHTML = "";
+
+    const tile = (pic, name, color, open) => {
+      const t = document.createElement("div");
+      t.className = "tile";
+      t.innerHTML = `<div class="tp">${pic}</div><div class="tn">${color ? `<i style="background:${color}"></i>` : ""}<span></span></div>`;
+      t.querySelector(".tn span").textContent = name;
+      t.onclick = () => {
+        grid.querySelectorAll(".tile").forEach(x => x.classList.remove("selected"));
+        t.classList.add("selected");
+        if (isTouch()) open();
+      };
+      t.ondblclick = open;
+      grid.appendChild(t);
+    };
+
+    if (target === "Все работы") FOLDERS.slice(1).forEach(f => tile(bigFolder(FOLDER_GLYPHS[f] || ""), f, null, () => go(f)));
+    const items = target === "Все работы" ? WORKS : WORKS.filter(w => w.folder === (tag || target));
+    items.forEach(w => tile(`<img src="${thumb(w)}" alt="">`, w.file, TAGS[w.folder], () => openViewer(w)));
+  }
+  go(folder);
+  createWindow({ key: "finder", title: "Все работы", app: "Finder", w: 880, h: 600, content: box, dockIcon: ICONS.folder, bare: true });
+}
+
+/* ---------------- TextEdit ---------------- */
+function openAbout() {
+  const box = document.createElement("div");
+  box.className = "textedit";
+  box.innerHTML = esc(CONFIG.about)
+    .replace("{email}", `<a href="mailto:${CONFIG.email}">${CONFIG.email}</a>`)
+    .replace("{telegram}", `<a href="${CONFIG.telegram}" target="_blank" rel="noopener">${CONFIG.telegram.replace("https://", "")}</a>`);
+  createWindow({ key: "about", title: "О нас.txt", app: "TextEdit", w: 560, h: 520, content: box, dockIcon: ICONS.txt });
+}
+
+/* ---------------- Dock ---------------- */
+const dock = $("#dock");
+function dockItem(name, svg) {
+  const d = document.createElement("div");
+  d.className = "dock-item";
+  d.innerHTML = svg + `<span class="tip"></span>`;
+  d.querySelector(".tip").textContent = name;
+  return d;
+}
+DOCK_APPS.forEach(a => {
+  const d = dockItem(a.name, a.svg);
+  if (a.running) d.classList.add("running");
+  if (a.hideM) d.classList.add("hide-m");
+  /* приложения в Dock пока без действий — только «подпрыгивают» */
+  d.onclick = () => { d.classList.remove("bounce"); void d.offsetWidth; d.classList.add("bounce"); };
+  dock.appendChild(d);
+});
+const sepEl = document.createElement("div");
+sepEl.className = "dock-sep";
+dock.appendChild(sepEl);
+const trashEl = dockItem("Корзина", TRASH_SVG);
+dock.appendChild(trashEl);
+
+const now = new Date();
+$("#calDay").textContent = now.toLocaleDateString("ru-RU", { weekday: "short" }).toUpperCase();
+$("#calNum").textContent = now.getDate();
+
+/* увеличение иконок при наведении, как в macOS */
+const BASE = 56, MAXS = 1.7, RANGE = 140;
+dock.addEventListener("mousemove", e => {
+  if (innerWidth <= 720) return;
+  dock.classList.remove("leaving");
+  dock.querySelectorAll(".dock-item").forEach(it => {
+    const r = it.getBoundingClientRect();
+    const dist = Math.abs(e.clientX - (r.left + r.width / 2));
+    const s = 1 + (MAXS - 1) * Math.max(0, Math.cos(Math.min(dist / RANGE, 1) * Math.PI / 2));
+    it.style.width = it.style.height = BASE * s + "px";
+  });
+});
+dock.addEventListener("mouseleave", () => {
+  dock.classList.add("leaving");
+  dock.querySelectorAll(".dock-item").forEach(it => it.style.width = it.style.height = "");
+});
+
+/* ---------------- меню ---------------- */
+const appleMenu = $("#appleMenu"), ctx = $("#ctx");
+function showMenu(menu, x, y, items) {
+  closeMenus();
+  menu.innerHTML = "";
+  items.forEach(it => {
+    if (!it) { menu.appendChild(document.createElement("hr")); return; }
+    const d = document.createElement("div");
+    d.textContent = it[0];
+    d.onclick = () => { closeMenus(); it[1](); };
+    menu.appendChild(d);
+  });
+  menu.style.display = "block";
+  menu.style.left = Math.min(x, innerWidth - menu.offsetWidth - 8) + "px";
+  if (menu === ctx) menu.style.top = Math.min(y, innerHeight - menu.offsetHeight - 8) + "px";
+}
+function closeMenus() {
+  appleMenu.style.display = ctx.style.display = "none";
+  $("#appleBtn").classList.remove("open");
+}
+$("#appleBtn").addEventListener("pointerdown", e => {
+  e.stopPropagation();
+  if (appleMenu.style.display === "block") { closeMenus(); return; }
+  showMenu(appleMenu, 6, 0, [
+    [`О нас — ${CONFIG.name}`, openAbout],
+    ["Все работы", () => openFinder("Все работы")],
+    null,
+    
+    ["Упорядочить значки", resetIcons]
+  ]);
+  $("#appleBtn").classList.add("open");
+});
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".mb-menu")) closeMenus(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
+
+document.title = `${CONFIG.name} — портфолио`;
+
+function tick() {
+  const d = new Date();
+  const day = d.toLocaleDateString("ru-RU", { weekday: "short" });
+  const date = d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }).replace(".", "");
+  const time = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  $("#clock").textContent = innerWidth <= 720 ? time : `${day} ${date}  ${time}`;
+}
+tick(); setInterval(tick, 10000);
+</script>
+<script>
+window.addEventListener('message',event=>{
+ if(event.source===parent && event.data==='open-game1'){
+   openViewer(WORKS.find(work=>work.id==='game1'))
+ }
+})
+function leaveDesktop(){
+ if(parent===window) location.href="index.html#works"
+ else parent.postMessage("leave","*")
+}
+document.addEventListener("keydown",event=>{if(event.key==="Escape")leaveDesktop()})
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
