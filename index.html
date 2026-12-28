@@ -22,7 +22,7 @@ header{height:88px;font-size:15px}
 .star{width:34px;height:34px;background:var(--red);clip-path:polygon(40% 0,60% 0,60% 33%,89% 16%,100% 34%,70% 50%,100% 66%,89% 84%,60% 67%,60% 100%,40% 100%,40% 67%,11% 84%,0 66%,30% 50%,0 34%,11% 16%,40% 33%)}
 nav{gap:3vw}
 nav a:hover{color:var(--red)}
-.hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.6vw;align-items:start;padding:clamp(40px,5vw,86px) 0}
+.hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.6vw;align-items:start;padding:16px 0 clamp(40px,5vw,86px)}
 h1,h2,h3,p{margin:0;font-weight:400}
 h1,h2,h3{font-family:"OKS Free",Impact,sans-serif;color:var(--red);text-transform:uppercase;line-height:1}
 h1{font-family:SouthGhetto,"OKS Free",sans-serif;font-size:min(5.25vw,82px);line-height:1.09}.hero>div{grid-column:span 6}
@@ -32,12 +32,15 @@ p{font-family:Cygre,Arial,sans-serif;font-size:clamp(17px,1.43vw,23px);line-heig
 .duo img{display:block;width:100%;height:auto}
 .duo:before{content:"";position:absolute;inset:12% 4%;z-index:-1;border-radius:clamp(28px,5vw,86px);background:var(--red)}
 .duo .star{position:absolute;width:15%;height:18.75%;right:2%;top:4%;transform:rotate(15deg)}
-.about{display:grid;grid-template-columns:49% 49%;align-items:center;justify-content:space-between;padding:6vw 0}
+.about{display:grid;grid-template-columns:49% 49%;overflow-x:clip;align-items:center;justify-content:space-between;padding:6vw 0}
+.about h2{grid-column:1/-1;min-width:0;white-space:nowrap;justify-self:center;width:max-content;font-size:min(6.8vw,108px);margin-bottom:2vw;transform:scaleX(var(--fit,1))}
 .hero p,.about p{max-width:23em;margin:34px 0}
 .cta{display:inline-flex;align-items:center;gap:28px;padding:17px 24px;border-radius:999px;background:var(--red);color:white;transition:.25s}
 .cta:hover{background:var(--navy);transform:translateY(-3px)}
-.board-preview{grid-column:span 6;align-self:center;display:flow-root;text-align:center;width:min(100%,560px);justify-self:center}
-.board-preview img{display:block;width:70.71%;height:auto;margin:14.645% auto;transform:rotate(-45deg);border-radius:clamp(8px,1vw,16px)}
+.board-preview{grid-column:span 6;align-self:center;display:flow-root;text-align:center;width:min(100%,650px);justify-self:center}
+.board-preview picture{display:block;width:83%;margin:17.2% auto;transform:rotate(-45deg);background:url("board-frame.png") center/contain no-repeat;padding:2.99%;border-radius:7%;overflow:hidden}
+.board-preview img{display:block;width:100%;height:auto;border-radius:3%;outline:2px solid #17191b;filter:contrast(1.08) saturate(1.08) brightness(1.04)}
+@media(max-width:760px){.board-preview picture{width:76%;margin:15.8% auto;padding:2.74%}}
 .board-preview span{display:block;padding-top:16px;font:18px/1.35 Cygre,Arial,sans-serif}
 .board-preview strong{display:block;font:normal clamp(26px,2.4vw,40px)/1.2 "OKS Free",sans-serif;text-transform:uppercase;color:var(--red)}
 
@@ -79,19 +82,19 @@ iframe{border:0;display:block;width:1280px;height:800px;transform-origin:top lef
 #enter{position:absolute;inset:0 auto auto 50%;transform:translateX(-50%);background:transparent;width:max(100%,190px);display:flex;align-items:flex-end;justify-content:center;bottom:-100px}
 
 
-.active{overflow:hidden}.active #enter{display:none}
+.active{overflow:hidden}.active .composition{container-type:normal}.active .composition h2{visibility:hidden;font-size:0;padding:0}.active #enter{display:none}
 .active iframe{width:100%;height:100%;transform:none!important;pointer-events:auto}
 .active .screen{position:fixed;inset:0;aspect-ratio:auto;border-radius:0;z-index:10}
 .active .machine,.active .scene{transform:none;perspective:none;transform-style:flat;transition:none}
 @media(max-width:760px){
 header{height:68px;font-size:14px}.brand{font-size:16px}.star{width:26px;height:26px}
-.hero,.grid,.about{grid-template-columns:1fr;gap:42px}
-.hero,.about{padding:32px 0}.duo{width:100%;margin:auto;max-width:480px}.about p{margin:18px 0 0}
+.hero,.grid,.about{grid-template-columns:minmax(0,1fr);gap:32px}
+.hero{padding:12px 0 32px}.about{padding:32px 0}.duo{width:100%;margin:auto;max-width:480px}.about p{margin:18px 0 0}
 h1{font-size:10vw}.hero>div,.hero .board-preview{grid-column:1}.hero p{margin:24px 0}
 .brand{font-size:0;gap:0}nav{gap:5vw}
 .grid{margin-top:38px}h3{margin:10px 0}
 #ideas{padding:44px 0 62px}
-.composition{width:35vw}#enter .cta{white-space:nowrap;gap:12px;padding:15px 18px}
+.composition{width:min(72vw,390px)}#enter .cta{white-space:nowrap;gap:12px;padding:15px 18px}
 
 #works{padding:36px 0 52px}
 #ideas{padding-bottom:32px}
@@ -99,28 +102,77 @@ nav a{padding:14px 0}
 .hero p,.about p,.grid p{line-height:1.45}
 .board-preview span{font-size:16px}
 #enter .cta{min-height:48px;align-items:center}
-.active .screen{height:100dvh;width:100vw}
+.active .screen{height:100dvh;width:100%}
+.hero .dialogue{max-width:480px;width:100%;margin:auto}
+.hero .dialogue h1{font-size:20cqw;line-height:1.08}
+.hero .dialogue p{margin:18px 0 8px;font-size:clamp(17px,4.7vw,21px)}
+.hero .board-preview{max-width:450px}
+.board-preview span{max-width:30ch;margin:auto}
+.about{gap:22px}
+.about h2{font-size:10vw}
+.about p{max-width:36em;margin:0 auto 1em}
+.tools h2,#ideas h2{font-size:min(10vw,62px)}
+.tools p{line-height:1.5}
+.tools p br{display:none}
+.grid{max-width:540px;margin:28px auto 0}
+.grid article{grid-template-columns:15% 1fr}
+.grid h3{margin:0 0 12px}
+.composition .side{display:none}
+.composition h2{font-size:12cqw;white-space:nowrap}
+.composition h2::before{content:"Наш "}
+.composition h2::after{content:" стол"}
+.scene{margin-bottom:72px}
+#enter{bottom:-72px}
+
 @media(max-width:365px){nav{gap:3vw;font-size:13px}h3{font-size:25px}}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.hero .dialogue{align-self:center;min-width:0;container-type:inline-size;overflow-x:clip}
+@media(min-width:761px){.hero .dialogue{position:relative;bottom:clamp(28px,4vw,64px)}}
+.dialogue h1{
+  font:400 21cqw/1.14 Impact,"Arial Black","OKS Free",sans-serif;
+  text-transform:uppercase;letter-spacing:-.018em;color:var(--red);
+  width:max-content;max-width:none;margin:0 0 .16em;white-space:nowrap;transform-origin:left center;
+  transform:scaleX(var(--compression,.52));-webkit-text-stroke:.012em currentColor
+}
+.dialogue .cta{margin-top:12px}
+
+.tools{text-align:center;padding:clamp(36px,5vw,84px) 0}
+.tools.wrap{width:100%;padding-inline:4.5%;overflow-x:clip}
+.tool-logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,800px);margin:clamp(24px,3vw,46px) auto}
+.tool-logos span{display:block;width:100%;min-width:0;align-self:start;aspect-ratio:1;background:url("design-tools.png") no-repeat 0 center/300% auto}
+.tool-logos span:nth-child(2){background-position:50% center;clip-path:inset(0 3.6% 0 1.8%)}
+.tool-logos span:nth-child(3){background-position:98% center;position:relative;right:4%}
+.tool-logos span:last-child{background:url("after-effects.png") no-repeat center/contain;position:relative;right:5%}
+.tools p{margin:auto;max-width:38em;text-wrap:balance}
+.tools strong{color:var(--red)}
 </style>
 <body id="top">
 <header class="wrap"><a class="brand" href="#top"><span class="star"></span>Портфолио</a><nav><a href="#about">О нас</a><a href="#ideas">Наш подход</a><a href="#works">Работы</a></nav></header>
 <main>
 <section class="hero wrap">
-<div><h1>Расскажите<br>как получится.<br><em>Мы поймём<br>и сделаем.</em></h1>
-<p>Привет! Мы работаем вдвоём. Верстаем альбомы, рисуем плакаты и рассказываем сложные истории с помощью инфографики.</p>
+<div class="dialogue">
+<h1>Дизайнеры<br><em>от А до Я</em></h1>
+<p>Вам страшно?<br>Нам тоже.<br>Кто это сделает?<br>Ну, мы, наверное.</p>
 <a class="cta" href="#works">Смотреть работы</a></div>
 <a class="board-preview" href="#works">
-<img src="works/game1/board.png" width="1800" height="1800" alt="Игровое поле «Ночной переполох»">
+<picture><img src="works/game1/board.png" width="1800" height="1800" alt="Игровое поле «Ночной переполох»"></picture>
 <span><strong>Это настольная игра.</strong>Нажмите, чтобы увидеть готовую игру на нашем MacBook.</span>
 </a>
 </section>
 <section class="wrap about" id="about">
+<h2>А мы собственно <em>зачем нужны?</em></h2>
 <div class="duo"><img src="duo-crocs.png" width="1402" height="1122" alt="Мы за работой. Одна из нас рисует в скетчбуке, другая присматривается к эскизу."><span class="star" aria-hidden="true"></span></div>
-<div><h2>О <em>нас</em></h2>
-<p>Мы любим смотреть на один макет с двух сторон. Пока одна из нас подбирает шрифт и двигает заголовок, другая смотрит на страницу целиком.</p>
-<p>Потом меняемся местами. Так проще заметить, где текст спорит с фотографией, а где стоит оставить больше воздуха.</p></div>
+<div>
+<p>Мы работаем не только с картинками, но и с тем, что за ними стоит. Разрабатываем концепции, придумываем сюжеты, пишем тексты, создаём карточки, игровые механики и визуальное оформление. От постеров и визиток до полноценных авторских проектов — нам интересно пробовать себя в разных форматах.</p>
+<p>У вас есть готовое ТЗ? Отлично, работаем с ним. Есть только смутное представление о том, чего хочется? Тоже отлично, будем разбираться вместе. Вам необязательно знать, как всё должно выглядеть и работать. Достаточно рассказать, что вы хотите получить в итоге.</p></div>
+</section>
+<section class="wrap tools" id="tools">
+<h2>Это всё <em>мы умеем</em></h2>
+<div class="tool-logos" role="img" aria-label="Figma, Adobe Illustrator, Adobe Photoshop и Adobe After Effects">
+<span></span><span></span><span></span><span></span>
+</div>
+<p>Но вам не нужно думать, <strong>как</strong> мы будем это делать.<br> Вам нужно знать, <strong>что</strong> мы сделаем.</p>
 </section>
 <section class="wrap" id="ideas"><h2>Как мы <em>работаем</em></h2>
 <div class="grid">
@@ -134,10 +186,24 @@ nav a{padding:14px 0}
 <div class="scene">
 <div class="machine"><svg class="side side-0" aria-hidden="true" aria-label="НАШ" viewBox="26 -712 1131 724" preserveAspectRatio="xMidYMid meet"><path d="M224 0H300V-700H224V-275H114V-700H38V0H114V-203H224ZM456 -700 376 0H450L458 -74H570L579 0H653L573 -700ZM514 -616 562 -146H467ZM1145 0V-700H1069V-72H975V-700H899V-72H805V-700H729V0Z"/></svg><svg class="side side-1" aria-hidden="true" aria-label="СТОЛ" viewBox="12 -726 2170 752" preserveAspectRatio="xMidYMid meet"><path d="M628 -178C575 -105 490 -58 392 -58C229 -58 100 -189 100 -350C100 -511 229 -642 392 -642C488 -642 572 -597 625 -527L683 -572C615 -658 510 -714 392 -714C189 -714 24 -551 24 -350C24 -149 189 14 392 14C514 14 621 -44 688 -134ZM741 -628H853V0H929V-628H1041V-700H741ZM1103 -350C1103 -149 1268 14 1471 14C1674 14 1839 -149 1839 -350C1839 -551 1674 -714 1471 -714C1268 -714 1103 -551 1103 -350ZM1179 -350C1179 -511 1308 -642 1471 -642C1634 -642 1763 -511 1763 -350C1763 -189 1634 -58 1471 -58C1308 -58 1179 -189 1179 -350ZM2094 -700H1977L1901 0H1975L1992 -146L2035 -609L2079 -145L2096 0H2170Z"/></svg><div class="lid"><div class="screen"><iframe inert title="Интерактивное портфолио" src="desktop.html"></iframe></div></div>
 <div class="base"><div class="keys"></div><div class="front"></div></div></div>
-<button id="enter"><span class="cta">Войти в MacBook <span>↗</span></span></button>
+<button id="enter"><span class="cta">Войти в MacBook</span></button>
 </div></div></section></main>
 
+<script src="duo-fall.js" defer></script>
 <script>
+const aboutTitle=document.querySelector('#about h2')
+function fitAboutTitle(){
+  aboutTitle.style.setProperty('--fit',Math.min(1,aboutTitle.parentElement.clientWidth/aboutTitle.offsetWidth))
+}
+new ResizeObserver(fitAboutTitle).observe(aboutTitle.parentElement)
+document.fonts.ready.then(fitAboutTitle)
+const dialogue=document.querySelector('.dialogue')
+function fitDialogue(){
+  const widest=dialogue.querySelector('h1').offsetWidth
+  dialogue.style.setProperty('--compression',Math.min(1,dialogue.clientWidth*.99/widest))
+}
+new ResizeObserver(fitDialogue).observe(dialogue)
+document.fonts.ready.then(fitDialogue)
 const frame=document.querySelector('iframe'),screenBox=frame.parentElement,enter=document.querySelector('#enter')
 document.querySelector('.keys').innerHTML='<i></i>'.repeat(79)
 new ResizeObserver(()=>frame.style.transform='scale('+screenBox.clientWidth/1280+')').observe(screenBox)
@@ -168,26 +234,3 @@ window.onmessage=e=>{if(e.source===frame.contentWindow && e.data==='leave')deskt
 window.onkeydown=e=>{if(e.key==='Escape' && !frame.inert)desktop(false)}
 </script>
 </body></html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -265,12 +265,23 @@
   .dock-sep { width: 1px; align-self: stretch; margin: 10px 4px 0; background: rgba(0,0,0,.18); flex: none; }
 
   /* ---------- телефон ---------- */
-  @media (max-width: 720px) {
+  @media (max-width: 720px), (max-width: 960px) and (max-height: 500px) {
     :root { --dock-space: 76px; --menubar-h: 42px; }
     .menubar{padding:0 6px}
     .menubar button{min-height:34px}
     .mb-item{padding-inline:6px}
-    .win{min-width:0}
+    .win{min-width:0;min-height:0}
+    .titlebar{height:44px}
+    .lights{left:10px;gap:12px}
+    .lights span{width:17px;height:17px;position:relative}
+    .lights span::before{content:"";position:absolute;inset:-10px -6px}
+    .lights svg{opacity:.7;width:9px;height:9px}
+    .fd-tool{padding-left:98px!important}
+    .v-pages img{flex:none}
+    .v-pages{align-items:safe center}
+    .icon{min-width:0}
+    .mb-item.app{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dock-item:active{transform:translateY(-3px)}
     .v-bar button{min-width:36px;height:34px}
     .v-count{white-space:nowrap}
     .v-pages{padding:10px}
@@ -287,13 +298,20 @@
     .icon .pic svg { width: 96px; height: 96px; }
     .win { top: var(--menubar-h) !important; left: 0 !important; width: 100vw !important; height: calc(100vh - var(--menubar-h) - var(--dock-space)) !important; border-radius: 0; resize: none; }
     .fd-side { display: none; }
-    .fd-tool { padding-left: 76px; }
+
     .fd-tool .tb, .fd-tool .gap { display: none; }
     .fd-grid { grid-template-columns: repeat(3, 1fr); padding: 8px 10px 16px; }
     .mb-item.hide-m { display: none; }
     .dock { height: 58px; gap: 4px; padding: 0 6px 6px; border-radius: 18px; }
     .dock-item { width: min(10vw,44px) !important; height: min(10vw,44px) !important; }
     .dock-item.hide-m, .dock-item .tip { display: none; }
+  }
+  @media (max-width:960px) and (max-height:500px){
+    :root{--dock-space:58px;--menubar-h:36px}
+    .dock{height:46px}
+    .dock-item{width:34px!important;height:34px!important}
+    .desktop{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .icon .pic img.thumb{max-height:78px;max-width:100px}
   }
 </style>
 </head>
@@ -368,6 +386,7 @@ const WORKS = [
 const FOLDERS = ["Все работы", ...new Set(WORKS.map(w => w.folder))];
 const $ = s => document.querySelector(s);
 const thumb = w => `works/${w.id}/${w.image || "thumb.jpg"}`;
+const compact = matchMedia('(max-width: 720px), (max-width: 960px) and (max-height: 500px)')
 const isTouch = () => matchMedia("(pointer: coarse)").matches;
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -437,10 +456,10 @@ function makeIconInteractive(el, item) {
     const r = el.getBoundingClientRect();
     start = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
     moved = false;
-    if (innerWidth > 720) el.setPointerCapture(e.pointerId);
+    if (!compact.matches) el.setPointerCapture(e.pointerId);
   });
   el.addEventListener("pointermove", e => {
-    if (!start || innerWidth <= 720) return;
+    if (!start || compact.matches) return;
     if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 5) return;
     moved = true;
     el.classList.add("dragging");
@@ -461,6 +480,7 @@ function makeIconInteractive(el, item) {
     }
     start = null;
   });
+  el.addEventListener("pointercancel", () => { start = null; el.classList.remove("dragging"); });
   el.addEventListener("dblclick", () => item.open());
   el.addEventListener("contextmenu", e => {
     e.preventDefault(); e.stopPropagation();
@@ -473,7 +493,7 @@ function makeIconInteractive(el, item) {
 const lasso = $("#lasso");
 let lassoStart = null;
 desktop.addEventListener("pointerdown", e => {
-  if (e.button !== 0 || innerWidth <= 720) return;
+  if (e.button !== 0 || compact.matches) return;
   closeMenus();
   clearSelection();
   setApp("Finder");
@@ -546,7 +566,7 @@ function createWindow({ key, title, app, w = 760, h = 520, content, dockIcon, ba
     bar.addEventListener("dblclick", e => { if (isHandle(bar, e.target)) el.classList.toggle("max"); });
     let drag = null;
     bar.addEventListener("pointerdown", e => {
-      if (!isHandle(bar, e.target) || el.classList.contains("max") || innerWidth <= 720) return;
+      if (!isHandle(bar, e.target) || el.classList.contains("max") || compact.matches) return;
       drag = { x: e.clientX - el.offsetLeft, y: e.clientY - el.offsetTop };
       bar.setPointerCapture(e.pointerId);
     });
@@ -601,7 +621,7 @@ function openViewer(w) {
     <div class="v-pages">${pages}</div>`;
   box.querySelector(".v-desc").textContent = w.desc;
   const list = box.querySelector(".v-pages");
-  let zoom = innerWidth <= 720 ? 100 : w.pages === 1 ? 70 : 85;
+  let zoom = compact.matches ? 100 : w.pages === 1 ? 70 : 85;
   list.style.setProperty("--zoom", zoom);
   box.querySelectorAll("[data-z]").forEach(b => b.onclick = () => {
     zoom = Math.min(200, Math.max(30, zoom + 15 * +b.dataset.z));
@@ -768,7 +788,7 @@ $("#calNum").textContent = now.getDate();
 /* увеличение иконок при наведении, как в macOS */
 const BASE = 56, MAXS = 1.7, RANGE = 140;
 dock.addEventListener("mousemove", e => {
-  if (innerWidth <= 720) return;
+  if (compact.matches) return;
   dock.classList.remove("leaving");
   dock.querySelectorAll(".dock-item").forEach(it => {
     const r = it.getBoundingClientRect();
@@ -824,7 +844,7 @@ function tick() {
   const day = d.toLocaleDateString("ru-RU", { weekday: "short" });
   const date = d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }).replace(".", "");
   const time = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-  $("#clock").textContent = innerWidth <= 720 ? time : `${day} ${date}  ${time}`;
+  $("#clock").textContent = compact.matches ? time : `${day} ${date}  ${time}`;
 }
 tick(); setInterval(tick, 10000);
 </script>
