@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конкурсы — МТС</title>
+<style>
+  :root{
+    --red: #FF0032;
+    --dark: #1a1a1a;
+    --green: #C6FF3E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family: 'MTS Wide', 'MTS Compact', 'Arial Black', Arial, sans-serif;
+    font-weight:700;
+    color: var(--dark);
+    background:#fff;
+  }
+  h1,h2,h3{
+    font-family: 'MTS Wide', 'MTS Compact', 'Arial Black', Arial, sans-serif;
+    font-weight:800;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+
+  /* A vertical brand tab hanging outside/left of the white pill — the logo
+     is normally horizontal, so it's rotated 90deg to read top-to-bottom. */
+  .side-badge{
+    position:absolute;
+    left:.4vw; top:50%;
+    transform:translateY(-50%);
+    width:4.2vw;
+    height:5.6vw;
+    background:#fff;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 6px 16px rgba(0,0,0,.18);
+    z-index:60;
+  }
+  .side-badge img{
+    width:4.8vw;
+    max-width:none;
+    transform: rotate(-90deg);
+  }
+
+  /* ===== SITE HEADER (persists across every page) ===== */
+  .site-header{
+    position:sticky;
+    top:0;
+    z-index:500;
+    background: var(--red);
+    padding:1.2vw 2.6vw 1.2vw 6vw;
+  }
+  .site-header-inner{
+    max-width:1800px;
+    margin:0 auto;
+    background:#fff;
+    border-radius:1.7vw;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:nowrap;
+    gap:1.2vw;
+    padding:.9vw 2vw;
+    overflow:hidden;
+  }
+  .site-header .site-logo img{height:2.8vw; width:auto; max-width:none; display:block; flex:0 0 auto;}
+  .site-header nav{
+    display:flex;
+    flex-wrap:nowrap;
+    flex:1 1 auto;
+    min-width:0;
+    justify-content:space-between;
+    overflow-x:auto;
+    scrollbar-width:none;
+    gap:.6vw;
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:500;
+    font-size:.78vw;
+    color:#111;
+  }
+  .site-header nav a{
+    opacity:.85;
+    white-space:nowrap;
+    padding:.35vw .6vw;
+    border-radius:999px;
+    transition: background .18s, color .18s, opacity .18s;
+  }
+  .site-header nav a:hover{
+    opacity:1;
+    background: var(--red);
+    color:#fff;
+  }
+  .site-header nav::-webkit-scrollbar{display:none;}
+  .site-header .login-btn{
+    flex:0 0 auto;
+    background: var(--green);
+    color:#111;
+    font-weight:600;
+    font-size:1vw;
+    padding:.75vw 1.7vw;
+    border-radius:24px;
+    white-space:nowrap;
+  }
+
+  /* ===== SECTION 3: KONKURSY (same block as the homepage) ===== */
+  .section3{
+    background: var(--red);
+    padding:50px 40px 90px;
+  }
+  .section3 h2{
+    text-align:center;
+    color:#fff;
+    font-size:2.6vw;
+    font-weight:800;
+    margin-bottom:40px;
+    font-family:'MTS Wide','Arial Black',Arial,sans-serif;
+  }
+  .konkurs-filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:1.4vw;
+    align-items:center;
+    max-width:1500px;
+    margin:0 auto 32px;
+  }
+  .konkurs-filters button{
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:600;
+    font-size:.95vw;
+    color:#fff;
+    opacity:.75;
+    padding:.55vw 1.3vw;
+    border-radius:999px;
+    transition:background .18s, color .18s, opacity .18s;
+  }
+  .konkurs-filters button:hover{opacity:1;}
+  .konkurs-filters button.active{
+    background:#fff;
+    color:var(--red);
+    opacity:1;
+  }
+  .konkurs-grid{
+    max-width:1500px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:28px;
+  }
+  .konkurs-card{
+    position:relative;
+    background:#fff;
+    border-radius:8px;
+    padding:24px 30px;
+    min-height:185px;
+    overflow:visible;
+  }
+  .konkurs-card .age-tags{
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:700;
+    color: var(--red);
+    font-size:.78vw;
+    letter-spacing:.02em;
+    margin-bottom:8px;
+  }
+  .konkurs-card h3{
+    font-size:clamp(14px, 1.55vw, 22px);
+    font-weight:800;
+    max-width:60%;
+    line-height:1.15;
+    margin-bottom:12px;
+  }
+  .konkurs-card p{
+    font-size:clamp(12px, .85vw, 15px);
+    font-weight:400;
+    color:#111;
+    max-width:55%;
+    line-height:1.45;
+  }
+  .konkurs-card img{
+    position:absolute;
+    right:2%;
+    bottom:0;
+    max-width:42%;
+    max-height:112%;
+    width:auto;
+    height:auto;
+    object-fit:contain;
+    z-index:2;
+  }
+  .konkurs-card img.img-fiksiki{
+    right:-14%;
+    max-width:105%;
+    max-height:220%;
+  }
+
+  /* ===== WORKS GALLERY (placeholders — no public gallery found on
+     pokolenie.mts.ru/contests to pull real submissions from) ===== */
+  .works{
+    max-width:1500px;
+    margin:0 auto;
+    padding:70px 40px 90px;
+  }
+  .works h2{
+    text-align:center;
+    font-size:2.2vw;
+    margin-bottom:12px;
+  }
+  .works .works-sub{
+    text-align:center;
+    font-family:Arial,sans-serif;
+    font-weight:400;
+    color:#666;
+    font-size:15px;
+    max-width:560px;
+    margin:0 auto 40px;
+    line-height:1.5;
+  }
+  .works-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+  }
+  .work-card{
+    background:#f4f4f4;
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .work-thumb{
+    aspect-ratio:1/1;
+    background:
+      repeating-linear-gradient(45deg, #eee 0 10px, #f6f6f6 10px 20px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#bbb;
+    font-family:Arial,sans-serif;
+    font-size:12px;
+    text-align:center;
+    padding:10px;
+  }
+  .work-meta{
+    padding:12px 14px 16px;
+  }
+  .work-meta .name{
+    font-family:'MTS Text',Arial,sans-serif;
+    font-weight:600;
+    font-size:14px;
+    margin-bottom:2px;
+  }
+  .work-meta .contest{
+    font-family:Arial,sans-serif;
+    font-weight:400;
+    font-size:12px;
+    color:#888;
+  }
+
+  @media (max-width:900px){
+    .konkurs-grid{grid-template-columns:1fr 1fr;}
+    .works-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:560px){
+    .konkurs-grid{grid-template-columns:1fr;}
+    .works-grid{grid-template-columns:1fr;}
+  }
+
+  /* ===== MOBILE SAFETY NET — keeps the layout's arrangement but stops text
+     and controls from shrinking below a readable/usable floor on phones. ===== */
+  @media (max-width:600px){
+    .site-header{padding:10px 12px 10px 50px;}
+    .site-header-inner{padding:8px 10px; border-radius:20px; gap:8px;}
+    .site-header nav{font-size:11px; gap:6px;}
+    .site-header nav a{padding:5px 8px;}
+    .site-header .login-btn{font-size:12px; padding:8px 14px;}
+    .side-badge{width:38px; height:50px;}
+    .side-badge img{width:44px;}
+
+    .section3 h2{font-size:24px;}
+    .konkurs-filters{gap:8px;}
+    .konkurs-filters button{font-size:12px; padding:6px 12px;}
+    .konkurs-card{padding:18px 20px;}
+    .konkurs-card h3{max-width:100%;}
+    .konkurs-card p{max-width:100%;}
+    .konkurs-card img{position:static; display:block; margin:10px auto 0; max-width:60%; max-height:none;}
+
+    .works h2{font-size:22px;}
+    .works .works-sub{font-size:13px;}
+
+    .footer-v2-inner{padding-right:0; flex-direction:column; align-items:flex-start; gap:14px;}
+    .footer-mts-box{display:none;}
+    .footer-v2-right{gap:14px; flex-wrap:wrap;}
+  }
+
+  /* ===== FOOTER (same red strip + minimal bar on every page) ===== */
+  .footer-strip{
+    background: var(--red);
+    padding:1vw 0;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:space-evenly;
+  }
+  .footer-strip img{
+    height:1.1vw;
+    width:auto;
+    max-width:none;
+    flex:0 0 auto;
+  }
+  .site-footer-v2{
+    position:relative;
+    background:#fff;
+    padding:2vw 2.6vw 1.6vw;
+    overflow:hidden;
+  }
+  .footer-v2-inner{
+    max-width:1800px;
+    margin:0 auto;
+    padding-right:9vw;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:20px;
+  }
+  .footer-v2-logo{
+    height:1.7vw;
+    width:auto;
+    max-width:none;
+    filter:brightness(0);
+    opacity:.65;
+    margin-bottom:10px;
+  }
+  .footer-v2-left p{
+    font-family:Arial,sans-serif;
+    font-weight:400;
+    font-size:13px;
+    color:#333;
+  }
+  .footer-v2-right{
+    display:flex;
+    align-items:center;
+    gap:1.8vw;
+  }
+  .footer-v2-right a{
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:700;
+    font-size:.95vw;
+    color:#111;
+    display:flex;
+    align-items:center;
+    opacity:.85;
+  }
+  .footer-v2-right a:hover{opacity:1;}
+  .footer-v2-right .social-icon{
+    width:1.35vw;
+    height:1.35vw;
+    stroke:#111;
+    fill:none;
+    stroke-width:1.6;
+  }
+  .footer-mts-box{
+    position:absolute;
+    right:-1.2vw;
+    top:50%;
+    transform:translateY(-50%);
+    width:8vw;
+  }
+  .footer-mts-box img{width:100%; display:block; max-width:none;}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="side-badge" href="index.html"><img src="мтс.svg" alt="МТС"></a>
+  <div class="site-header-inner">
+    <nav>
+      <a href="konkursy.html">конкурсы</a>
+      <a href="novosti.html">новости</a>
+      <a href="master-klassy.html">мастер-классы</a>
+      <a href="kiberbezopasnost.html">урок кибербезопасности</a>
+      <a href="istorii-uspeha.html">истории успеха</a>
+      <a href="#">партнерам</a>
+      <a href="#">о проекте</a>
+      <a href="#">правила</a>
+      <a href="#">контакты</a>
+    </nav>
+    <a href="index.html" class="login-btn">На главную</a>
+  </div>
+</header>
+
+<section class="section3">
+  <h2>Конкурсы</h2>
+  <div class="konkurs-filters">
+    <button class="active" data-age="all">Все</button>
+    <button data-age="6-10">6-10 лет</button>
+    <button data-age="11-14">11-14 лет</button>
+    <button data-age="11-18">11-18 лет</button>
+    <button data-age="15-18">15-18 лет</button>
+    <button data-age="19-22">19-22 года</button>
+  </div>
+  <div class="konkurs-grid" id="konkursGrid">
+    <div class="konkurs-card" data-ages="6-10">
+      <div class="age-tags">6-10 лет</div>
+      <h3>Рисуй со смешариками</h3>
+      <p>Рисуй – и собирайся в гости к "смешарикам"</p>
+      <img src="смешарики.svg" alt="">
+    </div>
+    <div class="konkurs-card" data-ages="11-14 15-18 19-22">
+      <div class="age-tags">11-22 года</div>
+      <h3>Школа веб-дизайна</h3>
+      <p>Создавай красочные сайты, находи изящные визуальные решения и начни свой путь в одной из самых востребованных профессий</p>
+      <img src="школа.svg" alt="">
+    </div>
+    <div class="konkurs-card" data-ages="6-10">
+      <div class="age-tags">6-10 лет</div>
+      <h3>Познаем мир с фиксиками</h3>
+      <p>Мечтай о будущем и приезжай в гости к любимым героям</p>
+      <img src="фиксики.svg" alt="" class="img-fiksiki">
+    </div>
+    <div class="konkurs-card" data-ages="15-18 19-22">
+      <div class="age-tags">15-22 года</div>
+      <h3>Мастерская ГИТИС</h3>
+      <p>Используй шанс и участвуй в первичных отборах для поступления в знаменитый театральный вуз в своем городе</p>
+      <img src="гитис.svg" alt="">
+    </div>
+    <div class="konkurs-card" data-ages="11-18">
+      <div class="age-tags">11-18 лет</div>
+      <h3>Первый трек</h3>
+      <p>Учись сонграйтингу, освой саунд-дизайн и пройди кастинг в МТС Лейбл</p>
+      <img src="трек.svg" alt="">
+    </div>
+    <div class="konkurs-card" data-ages="11-14 15-18">
+      <div class="age-tags">11-18 лет</div>
+      <h3>Цифровая мода</h3>
+      <p>Создай коллекцию виртуальной одежды – а мы выпустим ее с модным дизайнером в реальном мире</p>
+      <img src="мода.svg" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="works">
+  <h2>Работы участников</h2>
+  <p class="works-sub">Здесь появятся работы, которые ребята присылают на конкурсы проекта «Поколение М».</p>
+  <div class="works-grid">
+    <div class="work-card">
+      <div class="work-thumb"><img src="майа-иванова.png" alt="Майя Иванова" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="work-meta"><div class="name">Майя Иванова</div><div class="contest">Рисуй со смешариками</div></div>
+    </div>
+    <div class="work-card">
+      <div class="work-thumb">работа не загружена</div>
+      <div class="work-meta"><div class="name">Участник №2</div><div class="contest">Школа веб-дизайна</div></div>
+    </div>
+    <div class="work-card">
+      <div class="work-thumb">работа не загружена</div>
+      <div class="work-meta"><div class="name">Участник №3</div><div class="contest">Познаем мир с фиксиками</div></div>
+    </div>
+    <div class="work-card">
+      <div class="work-thumb">работа не загружена</div>
+      <div class="work-meta"><div class="name">Участник №4</div><div class="contest">Мастерская ГИТИС</div></div>
+    </div>
+    <div class="work-card">
+      <div class="work-thumb">работа не загружена</div>
+      <div class="work-meta"><div class="name">Участник №5</div><div class="contest">Первый трек</div></div>
+    </div>
+    <div class="work-card">
+      <div class="work-thumb">работа не загружена</div>
+      <div class="work-meta"><div class="name">Участник №6</div><div class="contest">Цифровая мода</div></div>
+    </div>
+    <div class="work-card">
+      <div class="work-thumb">работа не загружена</div>
+      <div class="work-meta"><div class="name">Участник №7</div><div class="contest">Рисуй со смешариками</div></div>
+    </div>
+    <div class="work-card">
+      <div class="work-thumb">работа не загружена</div>
+      <div class="work-meta"><div class="name">Участник №8</div><div class="contest">Школа веб-дизайна</div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Age-category filter for the contest grid: clicking a pill shows any card
+  // whose age range overlaps the selected bracket (e.g. "11-18" also matches
+  // a card offered as separate 11-14 + 15-18 brackets, since those together
+  // span the same 11-18 range), not just an exact bracket match.
+  (function(){
+    var buttons = document.querySelectorAll('.konkurs-filters button');
+    var cards = document.querySelectorAll('#konkursGrid .konkurs-card');
+    if(!buttons.length || !cards.length) return;
+
+    function parseRange(token){
+      var parts = token.split('-');
+      return [parseInt(parts[0], 10), parseInt(parts[1], 10)];
+    }
+    function overlaps(a, b){
+      return a[0] <= b[1] && b[0] <= a[1];
+    }
+
+    buttons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        buttons.forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        var age = btn.getAttribute('data-age');
+        var filterRange = age === 'all' ? null : parseRange(age);
+
+        cards.forEach(function(card){
+          if(!filterRange){ card.style.display = ''; return; }
+          var ages = (card.getAttribute('data-ages') || '').split(' ');
+          var match = ages.some(function(token){
+            return overlaps(parseRange(token), filterRange);
+          });
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+
+<div class="footer-strip">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+</div>
+
+<footer class="site-footer-v2">
+  <div class="footer-v2-inner">
+    <div class="footer-v2-left">
+      <img class="footer-v2-logo" src="main-1 1.svg" alt="Поколение М">
+      <p>© 2026 ПАО «МТС». Все права защищены.</p>
+    </div>
+    <div class="footer-v2-right">
+      <a href="#">Лицензия</a>
+      <a href="#" aria-label="VK">
+        <svg class="social-icon" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+      </a>
+      <a href="#" aria-label="Telegram">
+        <svg class="social-icon" viewBox="0 0 24 24"><path d="M21 4 3 11l6 2m12-9-4 16-6-6m10-10L9 13"/></svg>
+      </a>
+      <a href="#" aria-label="YouTube">
+        <svg class="social-icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="footer-mts-box"><img src="мтс-red-box.svg" alt="МТС"></div>
+</footer>
+
+</body>
+</html>

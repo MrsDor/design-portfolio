@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Истории успеха победителей — МТС</title>
+<style>
+  :root{
+    --red: #FF0032;
+    --green: #C6FF3E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'MTS Wide','Arial Black',Arial,sans-serif;
+    color:#1a1a1a;
+    background:#fff;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+
+  /* A vertical brand tab hanging outside/left of the white pill — the logo
+     is normally horizontal, so it's rotated 90deg to read top-to-bottom. */
+  .side-badge{
+    position:absolute;
+    left:.4vw; top:50%;
+    transform:translateY(-50%);
+    width:4.2vw;
+    height:5.6vw;
+    background:#fff;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 6px 16px rgba(0,0,0,.18);
+    z-index:60;
+  }
+  .side-badge img{
+    width:4.8vw;
+    max-width:none;
+    transform: rotate(-90deg);
+  }
+
+  /* ===== SITE HEADER (persists across every page) ===== */
+  .site-header{
+    position:sticky;
+    top:0;
+    z-index:500;
+    background: var(--red);
+    padding:1.2vw 2.6vw 1.2vw 6vw;
+  }
+  .site-header-inner{
+    max-width:1800px;
+    margin:0 auto;
+    background:#fff;
+    border-radius:1.7vw;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:nowrap;
+    gap:1.2vw;
+    padding:.9vw 2vw;
+    overflow:hidden;
+  }
+  .site-header .site-logo img{height:2.8vw; width:auto; max-width:none; display:block; flex:0 0 auto;}
+  .site-header nav{
+    display:flex;
+    flex-wrap:nowrap;
+    flex:1 1 auto;
+    min-width:0;
+    justify-content:space-between;
+    overflow-x:auto;
+    scrollbar-width:none;
+    gap:.6vw;
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:500;
+    font-size:.78vw;
+    color:#111;
+  }
+  .site-header nav a{
+    opacity:.85;
+    white-space:nowrap;
+    padding:.35vw .6vw;
+    border-radius:999px;
+    transition: background .18s, color .18s, opacity .18s;
+  }
+  .site-header nav a:hover{
+    opacity:1;
+    background: var(--red);
+    color:#fff;
+  }
+  .site-header nav::-webkit-scrollbar{display:none;}
+  .site-header .login-btn{
+    flex:0 0 auto;
+    background: var(--green);
+    color:#111;
+    font-weight:600;
+    font-size:1vw;
+    padding:.75vw 1.7vw;
+    border-radius:24px;
+    white-space:nowrap;
+  }
+
+  .hero{
+    background: var(--red);
+    color:#fff;
+    min-height:70vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:60px 20px;
+  }
+  .hero h1{font-size:clamp(28px,5vw,56px); margin-bottom:20px; font-weight:800;}
+  .hero p{font-family:Arial,sans-serif; font-weight:400; font-size:18px; max-width:560px; opacity:.9; margin-bottom:32px;}
+  .hero a{
+    background: var(--green);
+    color:#111;
+    font-weight:700;
+    padding:14px 30px;
+    border-radius:24px;
+  }
+
+  /* ===== MOBILE SAFETY NET — keeps the layout's arrangement but stops text
+     and controls from shrinking below a readable/usable floor on phones. ===== */
+  @media (max-width:600px){
+    .site-header{padding:10px 12px 10px 50px;}
+    .site-header-inner{padding:8px 10px; border-radius:20px; gap:8px;}
+    .site-header nav{font-size:11px; gap:6px;}
+    .site-header nav a{padding:5px 8px;}
+    .site-header .login-btn{font-size:12px; padding:8px 14px;}
+    .side-badge{width:38px; height:50px;}
+    .side-badge img{width:44px;}
+    .hero{padding:40px 20px; min-height:50vh;}
+    .hero p{font-size:15px;}
+
+    .footer-v2-inner{padding-right:0; flex-direction:column; align-items:flex-start; gap:14px;}
+    .footer-mts-box{display:none;}
+    .footer-v2-right{gap:14px; flex-wrap:wrap;}
+  }
+
+  /* ===== FOOTER (same red strip + minimal bar on every page) ===== */
+  .footer-strip{
+    background: var(--red);
+    padding:1vw 0;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:space-evenly;
+  }
+  .footer-strip img{
+    height:1.1vw;
+    width:auto;
+    max-width:none;
+    flex:0 0 auto;
+  }
+  .site-footer-v2{
+    position:relative;
+    background:#fff;
+    padding:2vw 2.6vw 1.6vw;
+    overflow:hidden;
+  }
+  .footer-v2-inner{
+    max-width:1800px;
+    margin:0 auto;
+    padding-right:9vw;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:20px;
+  }
+  .footer-v2-logo{
+    height:1.7vw;
+    width:auto;
+    max-width:none;
+    filter:brightness(0);
+    opacity:.65;
+    margin-bottom:10px;
+  }
+  .footer-v2-left p{
+    font-family:Arial,sans-serif;
+    font-weight:400;
+    font-size:13px;
+    color:#333;
+  }
+  .footer-v2-right{
+    display:flex;
+    align-items:center;
+    gap:1.8vw;
+  }
+  .footer-v2-right a{
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:700;
+    font-size:.95vw;
+    color:#111;
+    display:flex;
+    align-items:center;
+    opacity:.85;
+  }
+  .footer-v2-right a:hover{opacity:1;}
+  .footer-v2-right .social-icon{
+    width:1.35vw;
+    height:1.35vw;
+    stroke:#111;
+    fill:none;
+    stroke-width:1.6;
+  }
+  .footer-mts-box{
+    position:absolute;
+    right:-1.2vw;
+    top:50%;
+    transform:translateY(-50%);
+    width:8vw;
+  }
+  .footer-mts-box img{width:100%; display:block; max-width:none;}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="side-badge" href="index.html"><img src="мтс.svg" alt="МТС"></a>
+  <div class="site-header-inner">
+    <nav>
+      <a href="konkursy.html">конкурсы</a>
+      <a href="novosti.html">новости</a>
+      <a href="master-klassy.html">мастер-классы</a>
+      <a href="kiberbezopasnost.html">урок кибербезопасности</a>
+      <a href="istorii-uspeha.html">истории успеха</a>
+      <a href="#">партнерам</a>
+      <a href="#">о проекте</a>
+      <a href="#">правила</a>
+      <a href="#">контакты</a>
+    </nav>
+    <a href="index.html" class="login-btn">На главную</a>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Читай истории успеха победителей</h1>
+  <p>Здесь будут истории ребят, которые уже прошли отборы и добились успеха благодаря проекту «Поколение М».</p>
+  <a href="index.html">← Вернуться на главную</a>
+</div>
+
+<div class="footer-strip">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+</div>
+
+<footer class="site-footer-v2">
+  <div class="footer-v2-inner">
+    <div class="footer-v2-left">
+      <img class="footer-v2-logo" src="main-1 1.svg" alt="Поколение М">
+      <p>© 2026 ПАО «МТС». Все права защищены.</p>
+    </div>
+    <div class="footer-v2-right">
+      <a href="#">Лицензия</a>
+      <a href="#" aria-label="VK">
+        <svg class="social-icon" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+      </a>
+      <a href="#" aria-label="Telegram">
+        <svg class="social-icon" viewBox="0 0 24 24"><path d="M21 4 3 11l6 2m12-9-4 16-6-6m10-10L9 13"/></svg>
+      </a>
+      <a href="#" aria-label="YouTube">
+        <svg class="social-icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="footer-mts-box"><img src="мтс-red-box.svg" alt="МТС"></div>
+</footer>
+
+</body>
+</html>

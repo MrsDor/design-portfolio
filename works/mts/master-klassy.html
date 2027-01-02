@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мастер-классы — МТС</title>
+<style>
+  :root{
+    --red: #FF0032;
+    --green: #C6FF3E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'MTS Wide','Arial Black',Arial,sans-serif;
+    color:#1a1a1a;
+    background:#fff;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+
+  /* A vertical brand tab hanging outside/left of the white pill — the logo
+     is normally horizontal, so it's rotated 90deg to read top-to-bottom. */
+  .side-badge{
+    position:absolute;
+    left:.4vw; top:50%;
+    transform:translateY(-50%);
+    width:4.2vw;
+    height:5.6vw;
+    background:#fff;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 6px 16px rgba(0,0,0,.18);
+    z-index:60;
+  }
+  .side-badge img{
+    width:4.8vw;
+    max-width:none;
+    transform: rotate(-90deg);
+  }
+
+  /* ===== SITE HEADER (persists across every page) ===== */
+  .site-header{
+    position:sticky;
+    top:0;
+    z-index:500;
+    background: var(--red);
+    padding:1.2vw 2.6vw 1.2vw 6vw;
+  }
+  .site-header-inner{
+    max-width:1800px;
+    margin:0 auto;
+    background:#fff;
+    border-radius:1.7vw;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:nowrap;
+    gap:1.2vw;
+    padding:.9vw 2vw;
+    overflow:hidden;
+  }
+  .site-header .site-logo img{height:2.8vw; width:auto; max-width:none; display:block; flex:0 0 auto;}
+  .site-header nav{
+    display:flex;
+    flex-wrap:nowrap;
+    flex:1 1 auto;
+    min-width:0;
+    justify-content:space-between;
+    overflow-x:auto;
+    scrollbar-width:none;
+    gap:.6vw;
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:500;
+    font-size:.78vw;
+    color:#111;
+  }
+  .site-header nav a{
+    opacity:.85;
+    white-space:nowrap;
+    padding:.35vw .6vw;
+    border-radius:999px;
+    transition: background .18s, color .18s, opacity .18s;
+  }
+  .site-header nav a:hover, .site-header nav a.active{
+    opacity:1;
+    background: var(--red);
+    color:#fff;
+  }
+  .site-header nav::-webkit-scrollbar{display:none;}
+  .site-header .login-btn{
+    flex:0 0 auto;
+    background: var(--green);
+    color:#111;
+    font-weight:600;
+    font-size:1vw;
+    padding:.75vw 1.7vw;
+    border-radius:24px;
+    white-space:nowrap;
+  }
+
+  /* ===== HERO ===== */
+  .mk-hero{
+    position:relative;
+    background: var(--red);
+    overflow:hidden;
+    padding:2.4vw 2.6vw 3vw;
+    min-height:16vw;
+    display:flex;
+    align-items:center;
+  }
+  .mk-hero .blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(6px);
+    opacity:.9;
+  }
+  .mk-hero .blob1{
+    width:16vw; height:16vw;
+    right:2vw; top:1.5vw;
+    background: radial-gradient(circle at 30% 30%, #b9a8ff, #7fd8e0 45%, #ffd9a0 70%, #ff9db3);
+  }
+  .mk-hero .blob2{
+    width:11vw; height:11vw;
+    right:15vw; bottom:1.5vw;
+    background: radial-gradient(circle at 60% 40%, #ffd9a0, #ff9db3 60%, #b9a8ff);
+    opacity:.75;
+  }
+  .mk-hero h1{
+    position:relative;
+    z-index:2;
+    color:#fff;
+    font-size:clamp(26px, 4.6vw, 66px);
+    letter-spacing:.02em;
+  }
+
+  /* ===== FILTERS ===== */
+  .mk-filters{
+    max-width:1800px;
+    margin:1.6vw auto 4vw;
+    padding:0 2.6vw;
+  }
+  .mk-filters-card{
+    padding:.6vw 2vw;
+  }
+  .filter-row{
+    display:flex;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:.7vw 1vw;
+    padding:1.5vw 0;
+  }
+  .filter-row + .filter-row{
+    border-top:1px solid var(--red);
+  }
+  .filter-row .filter-label{
+    flex:0 0 auto;
+    min-width:8vw;
+    padding-top:.55vw;
+    font-size:clamp(11px, .8vw, 14px);
+    font-weight:800;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#111;
+  }
+  /* Each row is now a single dropdown: a toggle button showing the current
+     selection, which reveals a popover list of choices on click. */
+  .filter-dropdown{
+    position:relative;
+  }
+  .filter-toggle{
+    display:flex;
+    align-items:center;
+    gap:.6vw;
+    background:#fff;
+    border:1.5px solid #e2e2e8;
+    cursor:pointer;
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:600;
+    font-size:clamp(12px, .9vw, 15px);
+    color:#222;
+    padding:.55vw 1.3vw;
+    border-radius:999px;
+    white-space:nowrap;
+    transition: border-color .15s;
+  }
+  .filter-toggle:hover{border-color: var(--red);}
+  .filter-toggle .chevron{
+    font-size:.7em;
+    transition: transform .15s;
+    color:#999;
+  }
+  .filter-dropdown.open .filter-toggle{border-color: var(--red);}
+  .filter-dropdown.open .filter-toggle .chevron{transform: rotate(180deg);}
+  .filter-menu{
+    position:absolute;
+    top:calc(100% + 10px);
+    left:0;
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 12px 32px rgba(0,0,0,.16);
+    padding:8px;
+    min-width:14vw;
+    display:none;
+    flex-direction:column;
+    gap:2px;
+    z-index:30;
+  }
+  .filter-dropdown.open .filter-menu{display:flex;}
+  .filter-menu.menu-cols-2{
+    display:none;
+    grid-template-columns:repeat(2,1fr);
+    gap:2px 10px;
+    min-width:24vw;
+  }
+  .filter-dropdown.open .filter-menu.menu-cols-2{display:grid;}
+  .filter-menu button{
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    text-align:left;
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:600;
+    font-size:.88vw;
+    color:#333;
+    padding:.55vw .9vw;
+    border-radius:8px;
+    white-space:nowrap;
+    transition: background .12s, color .12s;
+  }
+  .filter-menu button:hover{background:#f4f4f7;}
+  .filter-menu button.active{color: var(--red); font-weight:800;}
+
+  /* ===== VIDEO GRID (thumbnails are plain black placeholders — no real
+     video/photos to pull in yet) ===== */
+  .mk-videos{
+    max-width:1800px;
+    margin:0 auto;
+    padding:0 2.6vw 5vw;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:2vw 1.6vw;
+  }
+  .video-card{ text-align:left; }
+  .video-thumb{
+    position:relative;
+    aspect-ratio:16/9;
+    background:#000;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:14px;
+    overflow:hidden;
+  }
+  .video-thumb .play{
+    width:22%;
+    aspect-ratio:1/1;
+    background: var(--red);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .video-thumb .play::after{
+    content:'';
+    width:0; height:0;
+    border-style:solid;
+    border-width:.6em .6em .6em 1em;
+    border-color:transparent transparent transparent #fff;
+    margin-left:.15em;
+  }
+  .video-card .author{
+    color: var(--red);
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:700;
+    font-size:14px;
+    margin-bottom:4px;
+  }
+  .video-card .title{
+    font-size:17px;
+    font-weight:800;
+    line-height:1.3;
+    margin-bottom:14px;
+  }
+  .video-card .likes{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color: var(--red);
+    font-family:Arial,sans-serif;
+    font-weight:700;
+    font-size:14px;
+  }
+  .like-icon{
+    width:18px;
+    height:18px;
+    flex:0 0 auto;
+  }
+
+  @media (max-width:1100px){
+    .mk-videos{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:560px){
+    .mk-videos{grid-template-columns:1fr;}
+  }
+
+  /* ===== MOBILE SAFETY NET — keeps the layout's arrangement but stops text
+     and controls from shrinking below a readable/usable floor on phones. ===== */
+  @media (max-width:600px){
+    .site-header{padding:10px 12px 10px 50px;}
+    .site-header-inner{padding:8px 10px; border-radius:20px; gap:8px;}
+    .site-header nav{font-size:11px; gap:6px;}
+    .site-header nav a{padding:5px 8px;}
+    .site-header .login-btn{font-size:12px; padding:8px 14px;}
+    .side-badge{width:38px; height:50px;}
+    .side-badge img{width:44px;}
+
+    .mk-filters-card{padding:4px 14px;}
+    .filter-row{flex-direction:column; align-items:flex-start; gap:8px;}
+    .filter-row .filter-label{font-size:12px; min-width:0;}
+    .filter-toggle{font-size:13px;}
+    .filter-menu.menu-cols-2{min-width:70vw; grid-template-columns:1fr 1fr;}
+
+    .video-card .title{font-size:15px;}
+
+    .footer-v2-inner{padding-right:0; flex-direction:column; align-items:flex-start; gap:14px;}
+    .footer-mts-box{display:none;}
+    .footer-v2-right{gap:14px; flex-wrap:wrap;}
+  }
+
+  /* ===== FOOTER (same red strip + minimal bar on every page) ===== */
+  .footer-strip{
+    background: var(--red);
+    padding:1vw 0;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:space-evenly;
+  }
+  .footer-strip img{
+    height:1.1vw;
+    width:auto;
+    max-width:none;
+    flex:0 0 auto;
+  }
+  .site-footer-v2{
+    position:relative;
+    background:#fff;
+    padding:2vw 2.6vw 1.6vw;
+    overflow:hidden;
+  }
+  .footer-v2-inner{
+    max-width:1800px;
+    margin:0 auto;
+    padding-right:9vw;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:20px;
+  }
+  .footer-v2-logo{
+    height:1.7vw;
+    width:auto;
+    max-width:none;
+    filter:brightness(0);
+    opacity:.65;
+    margin-bottom:10px;
+  }
+  .footer-v2-left p{
+    font-family:Arial,sans-serif;
+    font-weight:400;
+    font-size:13px;
+    color:#333;
+  }
+  .footer-v2-right{
+    display:flex;
+    align-items:center;
+    gap:1.8vw;
+  }
+  .footer-v2-right a{
+    font-family:'MTS Text','Segoe UI',Arial,sans-serif;
+    font-weight:700;
+    font-size:.95vw;
+    color:#111;
+    display:flex;
+    align-items:center;
+    opacity:.85;
+  }
+  .footer-v2-right a:hover{opacity:1;}
+  .footer-v2-right .social-icon{
+    width:1.35vw;
+    height:1.35vw;
+    stroke:#111;
+    fill:none;
+    stroke-width:1.6;
+  }
+  .footer-mts-box{
+    position:absolute;
+    right:-1.2vw;
+    top:50%;
+    transform:translateY(-50%);
+    width:8vw;
+  }
+  .footer-mts-box img{width:100%; display:block; max-width:none;}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="side-badge" href="index.html"><img src="мтс.svg" alt="МТС"></a>
+  <div class="site-header-inner">
+    <nav>
+      <a href="konkursy.html">конкурсы</a>
+      <a href="novosti.html">новости</a>
+      <a href="master-klassy.html" class="active">мастер-классы</a>
+      <a href="kiberbezopasnost.html">урок кибербезопасности</a>
+      <a href="istorii-uspeha.html">истории успеха</a>
+      <a href="#">партнерам</a>
+      <a href="#">о проекте</a>
+      <a href="#">правила</a>
+      <a href="#">контакты</a>
+    </nav>
+    <a href="index.html" class="login-btn">На главную</a>
+  </div>
+</header>
+
+<section class="mk-hero">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <h1>Мастер-классы</h1>
+</section>
+
+<section class="mk-filters">
+  <div class="mk-filters-card">
+    <div class="filter-row">
+      <div class="filter-label">Возраст</div>
+      <div class="filter-dropdown">
+        <button class="filter-toggle"><span class="toggle-text">Все</span><span class="chevron">▾</span></button>
+        <div class="filter-menu">
+          <button class="active" data-age="all">Все</button>
+          <button data-age="6-10">6-10 лет</button>
+          <button data-age="11-14">11-14 лет</button>
+          <button data-age="11-18">11-18 лет</button>
+          <button data-age="15-18">15-18 лет</button>
+          <button data-age="19-22">19-22 года</button>
+        </div>
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-label">Курс</div>
+      <div class="filter-dropdown">
+        <button class="filter-toggle"><span class="toggle-text">Все</span><span class="chevron">▾</span></button>
+        <div class="filter-menu menu-cols-2">
+          <button class="active" data-course="all">Все</button>
+          <button data-course="literatura">Литература</button>
+          <button data-course="teatr">Театр</button>
+          <button data-course="akter">Актерское мастерство</button>
+          <button data-course="grim">Грим</button>
+          <button data-course="vokal">Вокал</button>
+          <button data-course="tanec">Танец</button>
+          <button data-course="podelki">Поделки</button>
+          <button data-course="foto">Фотография</button>
+          <button data-course="rejissura">Режиссура</button>
+          <button data-course="kino">Технология кино</button>
+          <button data-course="video">Видеосъемка</button>
+          <button data-course="animacia">Анимация</button>
+          <button data-course="blogging">Блогинг</button>
+          <button data-course="dizain">Дизайн одежды</button>
+          <button data-course="risunok">Рисунок</button>
+          <button data-course="muzyka">Музыка</button>
+          <button data-course="scenografia">Сценография</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="mk-videos">
+  <div class="video-card">
+    <div class="video-thumb"><div class="play"></div></div>
+    <div class="title">Познаем мир с фиксиками — Умный магазин</div>
+    <div class="likes"><svg class="like-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 5-7a2 2 0 0 1 3.6 1.7L14.4 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H9a2 2 0 0 1-2-2"/></svg> 9</div>
+  </div>
+  <div class="video-card">
+    <div class="video-thumb"><div class="play"></div></div>
+    <div class="title">Познаем мир с фиксиками — Умная забота о здоровье</div>
+    <div class="likes"><svg class="like-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 5-7a2 2 0 0 1 3.6 1.7L14.4 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H9a2 2 0 0 1-2-2"/></svg> 7</div>
+  </div>
+  <div class="video-card">
+    <div class="video-thumb"><div class="play"></div></div>
+    <div class="title">Познаем мир с фиксиками — Умный город</div>
+    <div class="likes"><svg class="like-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 5-7a2 2 0 0 1 3.6 1.7L14.4 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H9a2 2 0 0 1-2-2"/></svg> 10</div>
+  </div>
+  <div class="video-card">
+    <div class="video-thumb"><div class="play"></div></div>
+    <div class="title">Познаем мир с фиксиками — Умный дом</div>
+    <div class="likes"><svg class="like-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 5-7a2 2 0 0 1 3.6 1.7L14.4 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H9a2 2 0 0 1-2-2"/></svg> 8</div>
+  </div>
+  <div class="video-card">
+    <div class="video-thumb"><div class="play"></div></div>
+    <div class="author">Айдар Закиров</div>
+    <div class="title">Парное взаимодействие</div>
+    <div class="likes"><svg class="like-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 5-7a2 2 0 0 1 3.6 1.7L14.4 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H9a2 2 0 0 1-2-2"/></svg> 7</div>
+  </div>
+  <div class="video-card">
+    <div class="video-thumb"><div class="play"></div></div>
+    <div class="author">Мария Смольникова</div>
+    <div class="title">Грим, урок №4</div>
+    <div class="likes"><svg class="like-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 5-7a2 2 0 0 1 3.6 1.7L14.4 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H9a2 2 0 0 1-2-2"/></svg> 5</div>
+  </div>
+  <div class="video-card">
+    <div class="video-thumb"><div class="play"></div></div>
+    <div class="author">Мария Смольникова</div>
+    <div class="title">Грим, урок №3</div>
+    <div class="likes"><svg class="like-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 5-7a2 2 0 0 1 3.6 1.7L14.4 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H9a2 2 0 0 1-2-2"/></svg> 5</div>
+  </div>
+  <div class="video-card">
+    <div class="video-thumb"><div class="play"></div></div>
+    <div class="author">Мария Смольникова</div>
+    <div class="title">Грим, урок №2</div>
+    <div class="likes"><svg class="like-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 5-7a2 2 0 0 1 3.6 1.7L14.4 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H9a2 2 0 0 1-2-2"/></svg> 5</div>
+  </div>
+</div>
+
+<script>
+  // Each filter row is a dropdown: clicking the toggle opens/closes its
+  // menu, picking an option updates the toggle label, marks it active,
+  // and closes the menu (visual only for now — no course grid wired up).
+  document.querySelectorAll('.filter-dropdown').forEach(function(dropdown){
+    var toggle = dropdown.querySelector('.filter-toggle');
+    var toggleText = dropdown.querySelector('.toggle-text');
+    var menu = dropdown.querySelector('.filter-menu');
+    var options = menu.querySelectorAll('button');
+
+    toggle.addEventListener('click', function(e){
+      e.stopPropagation();
+      var willOpen = !dropdown.classList.contains('open');
+      document.querySelectorAll('.filter-dropdown.open').forEach(function(d){
+        d.classList.remove('open');
+      });
+      if(willOpen) dropdown.classList.add('open');
+    });
+
+    options.forEach(function(opt){
+      opt.addEventListener('click', function(){
+        options.forEach(function(o){ o.classList.remove('active'); });
+        opt.classList.add('active');
+        toggleText.textContent = opt.textContent;
+        dropdown.classList.remove('open');
+      });
+    });
+  });
+
+  document.addEventListener('click', function(){
+    document.querySelectorAll('.filter-dropdown.open').forEach(function(d){
+      d.classList.remove('open');
+    });
+  });
+</script>
+
+<div class="footer-strip">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+  <img src="main-1-white.svg" alt="Поколение М">
+</div>
+
+<footer class="site-footer-v2">
+  <div class="footer-v2-inner">
+    <div class="footer-v2-left">
+      <img class="footer-v2-logo" src="main-1 1.svg" alt="Поколение М">
+      <p>© 2026 ПАО «МТС». Все права защищены.</p>
+    </div>
+    <div class="footer-v2-right">
+      <a href="#">Лицензия</a>
+      <a href="#" aria-label="VK">
+        <svg class="social-icon" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+      </a>
+      <a href="#" aria-label="Telegram">
+        <svg class="social-icon" viewBox="0 0 24 24"><path d="M21 4 3 11l6 2m12-9-4 16-6-6m10-10L9 13"/></svg>
+      </a>
+      <a href="#" aria-label="YouTube">
+        <svg class="social-icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="footer-mts-box"><img src="мтс-red-box.svg" alt="МТС"></div>
+</footer>
+
+</body>
+</html>
